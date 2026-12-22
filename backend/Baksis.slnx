@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Baksis.Api/Baksis.Api.csproj" />
+    <Project Path="src/Baksis.Application/Baksis.Application.csproj" />
+    <Project Path="src/Baksis.Domain/Baksis.Domain.csproj" />
+    <Project Path="src/Baksis.Infrastructure/Baksis.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Baksis.IntegrationTests/Baksis.IntegrationTests.csproj" />
+    <Project Path="tests/Baksis.UnitTests/Baksis.UnitTests.csproj" />
+  </Folder>
+</Solution>
