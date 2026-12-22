@@ -38,6 +38,7 @@ public static class DependencyInjection
             })
             .AddEntityFrameworkStores<BaksisDbContext>();
         services.AddScoped<IUserAccounts, UserAccounts>();
+        services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
 
         services.AddSingleton<IConnectionMultiplexer>(provider =>
         {

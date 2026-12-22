@@ -1,3 +1,4 @@
+using Baksis.Domain.Accounts;
 using Baksis.Domain.TipCodes;
 using Baksis.Infrastructure.Accounts;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +10,8 @@ namespace Baksis.Infrastructure.Persistence;
 public sealed class BaksisDbContext(DbContextOptions<BaksisDbContext> options)
     : IdentityUserContext<User, Guid>(options)
 {
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
     public DbSet<TipCode> TipCodes => Set<TipCode>();
 
     protected override void OnModelCreating(ModelBuilder builder)

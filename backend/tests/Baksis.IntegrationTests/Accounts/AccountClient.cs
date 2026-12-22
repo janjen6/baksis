@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Baksis.Application.Accounts;
 
 namespace Baksis.IntegrationTests.Accounts;
 
@@ -18,6 +19,18 @@ internal static class AccountClient
     public static Task<HttpResponseMessage> LoginAsync(this HttpClient client, string email, string password) =>
         client.PostAsJsonAsync(
             "/api/v1/auth/login", new { email, password }, TestContext.Current.CancellationToken);
+
+    /// <summary>Creates a new account and signs it in.</summary>
+    public static async Task<SessionTokens> StartSessionAsync(this HttpClient client)
+    {
+        var email = NewEmail();
+        using var registered = await client.RegisterAsync(email);
+        using var login = await client.LoginAsync(email, Password);
+        return await login.ReadAsync<SessionTokens>();
+    }
+
+    public static Task<HttpResponseMessage> RefreshAsync(this HttpClient client, string refreshToken) =>
+        client.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken }, TestContext.Current.CancellationToken);
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         (await response.EnsureSuccessStatusCode().Content

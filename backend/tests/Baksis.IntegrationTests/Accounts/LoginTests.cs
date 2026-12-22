@@ -17,9 +17,9 @@ public sealed class LoginTests(BaksisApiFactory factory) : IDisposable
     {
         using var registered = await _client.RegisterAsync(_email);
         using var login = await _client.LoginAsync(_email, AccountClient.Password);
-        var accessToken = await login.ReadAsync<AccessToken>();
+        var tokens = await login.ReadAsync<SessionTokens>();
 
-        using var response = await _client.GetMeAsync(accessToken.Token);
+        using var response = await _client.GetMeAsync(tokens.AccessToken);
 
         Assert.Equal(await registered.ReadAsync<UserProfile>(), await response.ReadAsync<UserProfile>());
     }

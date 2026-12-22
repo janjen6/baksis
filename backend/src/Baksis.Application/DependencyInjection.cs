@@ -1,3 +1,4 @@
+using Baksis.Application.Accounts;
 using Baksis.Application.TipCodes;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,5 +9,6 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services) =>
         services
             .AddSingleton(TimeProvider.System)
-            .AddSingleton<ITipCodeGenerator, TipCodeGenerator>();
+            .AddSingleton<ITipCodeGenerator, TipCodeGenerator>()
+            .AddScoped<SessionService>();
 }
