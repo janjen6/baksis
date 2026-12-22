@@ -1,12 +1,25 @@
 using Baksis.Domain.TipCodes;
+using Baksis.Infrastructure.Accounts;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Baksis.Infrastructure.Persistence;
 
-public sealed class BaksisDbContext(DbContextOptions<BaksisDbContext> options) : DbContext(options)
+public sealed class BaksisDbContext(DbContextOptions<BaksisDbContext> options)
+    : IdentityUserContext<User, Guid>(options)
 {
     public DbSet<TipCode> TipCodes => Set<TipCode>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(BaksisDbContext).Assembly);
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        // Without this the tables would be called AspNetUserClaims, AspNetUserLogins and AspNetUserTokens.
+        builder.Entity<IdentityUserClaim<Guid>>().ToTable("UserClaims");
+        builder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");
+        builder.Entity<IdentityUserToken<Guid>>().ToTable("UserTokens");
+
+        builder.ApplyConfigurationsFromAssembly(typeof(BaksisDbContext).Assembly);
+    }
 }
