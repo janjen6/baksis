@@ -1,4 +1,5 @@
 using Baksis.Api.Accounts;
+using Baksis.Api.Authentication;
 using Baksis.Application;
 using Baksis.Infrastructure;
 using FluentValidation;
@@ -7,8 +8,9 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecurityTransformer>());
 builder.Services.AddProblemDetails();
+builder.Services.AddJwtAuthentication();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
@@ -23,6 +25,8 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
         : StatusCodes.Status500InternalServerError,
 });
 app.UseStatusCodePages();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -37,7 +41,9 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = check => check.Tags.Contains(Baksis.Infrastructure.DependencyInjection.ReadyTag),
 });
 
-var api = app.MapGroup("/api/v1");
+// Every endpoint needs a signed-in user unless it says AllowAnonymous.
+var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapAuthEndpoints();
+api.MapUserEndpoints();
 
 app.Run();

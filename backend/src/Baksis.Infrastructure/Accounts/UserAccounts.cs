@@ -46,5 +46,34 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
             $"Account was not created: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
     }
 
+    public async Task<UserProfile?> CheckPasswordAsync(string email, string password)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            // Spend the same time as for a real account, so the response time does not reveal who is registered.
+            userManager.PasswordHasher.HashPassword(null!, password);
+            return null;
+        }
+
+        var isCorrect = await userManager.CheckPasswordAsync(user, password);
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return null;
+        }
+
+        if (!isCorrect)
+        {
+            await userManager.AccessFailedAsync(user);
+            return null;
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
+        return ToProfile(user);
+    }
+
+    public async Task<UserProfile?> FindAsync(Guid userId) =>
+        await userManager.FindByIdAsync(userId.ToString()) is { } user ? ToProfile(user) : null;
+
     private static UserProfile ToProfile(User user) => new(user.Id, user.Email!, user.DisplayName);
 }

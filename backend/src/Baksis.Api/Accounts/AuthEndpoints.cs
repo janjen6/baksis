@@ -12,7 +12,12 @@ internal static class AuthEndpoints
 
         auth.MapPost("/register", RegisterAsync)
             .WithValidation<RegisterRequest>()
-            .ProducesProblem(StatusCodes.Status409Conflict);
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .AllowAnonymous();
+        auth.MapPost("/login", LoginAsync)
+            .WithValidation<LoginRequest>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .AllowAnonymous();
     }
 
     private static async Task<Results<Created<UserProfile>, ProblemHttpResult>> RegisterAsync(
@@ -23,6 +28,19 @@ internal static class AuthEndpoints
 
         return profile is null
             ? TypedResults.Problem("This email is already registered.", statusCode: StatusCodes.Status409Conflict)
-            : TypedResults.Created((string?)null, profile);
+            : TypedResults.Created("/api/v1/users/me", profile);
+    }
+
+    private static async Task<Results<Ok<AccessToken>, ProblemHttpResult>> LoginAsync(
+        LoginRequest request,
+        IUserAccounts accounts,
+        IAccessTokenIssuer accessTokens)
+    {
+        var profile = await accounts.CheckPasswordAsync(request.Email, request.Password);
+
+        // One message for every reason, so it does not reveal which emails are registered.
+        return profile is null
+            ? TypedResults.Problem("Wrong email or password.", statusCode: StatusCodes.Status401Unauthorized)
+            : TypedResults.Ok(accessTokens.Issue(profile.Id));
     }
 }
