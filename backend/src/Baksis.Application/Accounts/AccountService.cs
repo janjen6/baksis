@@ -1,9 +1,14 @@
 using Baksis.Application.Email;
+using Microsoft.Extensions.Localization;
 
 namespace Baksis.Application.Accounts;
 
 /// <summary>The steps around an account that also send an email.</summary>
-public sealed class AccountService(IUserAccounts accounts, SessionService sessions, IEmailSender emails)
+public sealed class AccountService(
+    IUserAccounts accounts,
+    SessionService sessions,
+    IEmailSender emails,
+    IStringLocalizer<Texts> texts)
 {
     /// <returns>The new account, or null when the email is already taken.</returns>
     public async Task<UserProfile?> RegisterAsync(string email, string password, string displayName)
@@ -23,7 +28,9 @@ public sealed class AccountService(IUserAccounts accounts, SessionService sessio
         if (await accounts.CreateConfirmationCodeAsync(email) is { } message)
         {
             await emails.SendAsync(
-                message.Email, "Confirm your email for Bakšiš", CreateBody("confirm your email", message.Code));
+                message.Email,
+                texts["Confirm your email for Bakšiš"],
+                CreateBody(texts["Use this code in the Bakšiš app to confirm your email:"], message.Code));
         }
     }
 
@@ -33,7 +40,9 @@ public sealed class AccountService(IUserAccounts accounts, SessionService sessio
         if (await accounts.CreatePasswordResetCodeAsync(email) is { } message)
         {
             await emails.SendAsync(
-                message.Email, "Reset your Bakšiš password", CreateBody("set a new password", message.Code));
+                message.Email,
+                texts["Reset your Bakšiš password"],
+                CreateBody(texts["Use this code in the Bakšiš app to set a new password:"], message.Code));
         }
     }
 
@@ -50,12 +59,12 @@ public sealed class AccountService(IUserAccounts accounts, SessionService sessio
         return true;
     }
 
-    private static string CreateBody(string action, string code) =>
+    private string CreateBody(string instruction, string code) =>
         $"""
-        Use this code in the Bakšiš app to {action}:
+        {instruction}
 
         {code[..4]}-{code[4..]}
 
-        It works for 30 minutes. If you did not ask for it, ignore this email and do not share the code.
+        {texts["It works for 30 minutes. If you did not ask for it, ignore this email and do not share the code."]}
         """;
 }

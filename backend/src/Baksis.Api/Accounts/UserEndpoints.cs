@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Baksis.Api.Authentication;
 using Baksis.Api.Validation;
+using Baksis.Application;
 using Baksis.Application.Accounts;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Localization;
 
 namespace Baksis.Api.Accounts;
 
@@ -44,14 +46,15 @@ internal static class UserEndpoints
     private static async Task<Results<NoContent, ValidationProblem>> DeleteMeAsync(
         DeleteAccountRequest request,
         ClaimsPrincipal principal,
-        IUserAccounts accounts)
+        IUserAccounts accounts,
+        IStringLocalizer<Texts> texts)
     {
         // Not 401. That means a bad access token, and the app would answer it with a refresh.
         return await accounts.DeleteAsync(principal.GetUserId(), request.Password)
             ? TypedResults.NoContent()
             : TypedResults.ValidationProblem(new Dictionary<string, string[]>
             {
-                [nameof(request.Password)] = ["Wrong password."],
+                [nameof(request.Password)] = [texts["Wrong password."]],
             });
     }
 }

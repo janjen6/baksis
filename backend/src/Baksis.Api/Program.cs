@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Baksis.Api.Accounts;
 using Baksis.Api.Admin;
 using Baksis.Api.Authentication;
+using Baksis.Api.Validation;
 using Baksis.Application;
 using Baksis.Infrastructure;
 using FluentValidation;
@@ -23,6 +24,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .AllowAnyHeader()
     .AllowAnyMethod()));
 
+builder.Services.AddLocalization();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddApplication();
@@ -35,6 +37,7 @@ if (args is [MakeAdminCommand.Name, var email])
     return await MakeAdminCommand.RunAsync(app.Services, email);
 }
 
+app.UseTranslatedFieldNames();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     // A body that is not valid JSON is the caller's mistake, so it is not a 500.
@@ -43,6 +46,9 @@ app.UseExceptionHandler(new ExceptionHandlerOptions
         : StatusCodes.Status500InternalServerError,
 });
 app.UseStatusCodePages();
+
+// The language comes from the Accept-Language header. English is for everyone who does not ask for German.
+app.UseRequestLocalization("en", "de");
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();

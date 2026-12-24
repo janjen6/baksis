@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Baksis.Api.Authentication;
 using Baksis.Api.Validation;
+using Baksis.Application;
 using Baksis.Application.Accounts;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.Extensions.Localization;
 
 namespace Baksis.Api.Accounts;
 
@@ -44,19 +46,21 @@ internal static class AuthEndpoints
 
     private static async Task<Results<Created<UserProfile>, ProblemHttpResult>> RegisterAsync(
         RegisterRequest request,
-        AccountService accounts)
+        AccountService accounts,
+        IStringLocalizer<Texts> texts)
     {
         var profile = await accounts.RegisterAsync(request.Email, request.Password, request.DisplayName);
 
         return profile is null
-            ? TypedResults.Problem("This email is already registered.", statusCode: StatusCodes.Status409Conflict)
+            ? TypedResults.Problem(texts["This email is already registered."], statusCode: StatusCodes.Status409Conflict)
             : TypedResults.Created("/api/v1/users/me", profile);
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ConfirmEmailAsync(
         ConfirmEmailRequest request,
-        IUserAccounts accounts) =>
-        await accounts.ConfirmEmailAsync(request.Email, request.Code) ? TypedResults.NoContent() : WrongCode();
+        IUserAccounts accounts,
+        IStringLocalizer<Texts> texts) =>
+        await accounts.ConfirmEmailAsync(request.Email, request.Code) ? TypedResults.NoContent() : WrongCode(texts);
 
     // Always the same answer, so it does not reveal which emails are registered.
     private static async Task<Accepted> ResendConfirmationAsync(EmailRequest request, AccountService accounts)
@@ -74,37 +78,40 @@ internal static class AuthEndpoints
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ResetPasswordAsync(
         ResetPasswordRequest request,
-        AccountService accounts) =>
+        AccountService accounts,
+        IStringLocalizer<Texts> texts) =>
         await accounts.ResetPasswordAsync(request.Email, request.Code, request.NewPassword)
             ? TypedResults.NoContent()
-            : WrongCode();
+            : WrongCode(texts);
 
     private static async Task<Results<Ok<SessionTokens>, ProblemHttpResult>> LoginAsync(
         LoginRequest request,
         IUserAccounts accounts,
-        SessionService sessions)
+        SessionService sessions,
+        IStringLocalizer<Texts> texts)
     {
         var check = await accounts.CheckPasswordAsync(request.Email, request.Password);
         if (check is null)
         {
             // One message for every reason, so it does not reveal which emails are registered.
-            return TypedResults.Problem("Wrong email or password.", statusCode: StatusCodes.Status401Unauthorized);
+            return TypedResults.Problem(texts["Wrong email or password."], statusCode: StatusCodes.Status401Unauthorized);
         }
 
         // Safe to say, because the caller has just proved that they know the password.
         return check.IsEmailConfirmed
             ? TypedResults.Ok(await sessions.StartAsync(check.User))
-            : TypedResults.Problem("Confirm your email first.", statusCode: StatusCodes.Status403Forbidden);
+            : TypedResults.Problem(texts["Confirm your email first."], statusCode: StatusCodes.Status403Forbidden);
     }
 
     private static async Task<Results<Ok<SessionTokens>, ProblemHttpResult>> RefreshAsync(
         RefreshTokenRequest request,
-        SessionService sessions)
+        SessionService sessions,
+        IStringLocalizer<Texts> texts)
     {
         var tokens = await sessions.RefreshAsync(request.RefreshToken);
 
         return tokens is null
-            ? TypedResults.Problem("Sign in again.", statusCode: StatusCodes.Status401Unauthorized)
+            ? TypedResults.Problem(texts["Sign in again."], statusCode: StatusCodes.Status401Unauthorized)
             : TypedResults.Ok(tokens);
     }
 
@@ -117,6 +124,6 @@ internal static class AuthEndpoints
         return TypedResults.NoContent();
     }
 
-    private static ProblemHttpResult WrongCode() =>
-        TypedResults.Problem("The code is wrong or has expired.", statusCode: StatusCodes.Status400BadRequest);
+    private static ProblemHttpResult WrongCode(IStringLocalizer<Texts> texts) =>
+        TypedResults.Problem(texts["The code is wrong or has expired."], statusCode: StatusCodes.Status400BadRequest);
 }
