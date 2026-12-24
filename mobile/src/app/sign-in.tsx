@@ -20,7 +20,7 @@ export default function SignInScreen() {
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');
 
-  const { submit, busy, message, fieldErrors } = useSubmit(async () => {
+  const { submit, clearError, busy, message, fieldErrors } = useSubmit(async () => {
     try {
       // There is no navigation here. The root layout sees the new status and opens the home screen.
       await session.signIn(email.trim(), password);
@@ -32,6 +32,13 @@ export default function SignInScreen() {
       router.push({ pathname: '/confirm-email', params: { email: email.trim() } });
     }
   });
+
+  const openForgotPassword = () => {
+    // This screen stays open underneath, and the user comes back to it with a new password.
+    clearError();
+    setPassword('');
+    router.push({ pathname: '/forgot-password', params: { email: email.trim() } });
+  };
 
   return (
     <Screen>
@@ -60,7 +67,7 @@ export default function SignInScreen() {
         title="Forgot password?"
         variant="text"
         disabled={busy}
-        onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.trim() } })}
+        onPress={openForgotPassword}
       />
     </Screen>
   );

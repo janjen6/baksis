@@ -24,6 +24,7 @@ export function useSubmit(action: () => Promise<void>) {
 
   return {
     submit,
+    clearError: () => setError(null),
     busy,
     message: error ? toUserMessage(error) : undefined,
     fieldErrors: error instanceof ApiError ? error.fieldErrors : {},
