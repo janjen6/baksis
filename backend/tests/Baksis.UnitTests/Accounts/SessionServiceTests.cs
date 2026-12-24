@@ -84,6 +84,11 @@ public class SessionServiceTests
 
         public Task<bool> ConfirmEmailAsync(string email, string code) => throw new NotSupportedException();
 
+        public Task<AddressedCode?> CreatePasswordResetCodeAsync(string email) => throw new NotSupportedException();
+
+        public Task<Guid?> ResetPasswordAsync(string email, string code, string newPassword) =>
+            throw new NotSupportedException();
+
         public Task<Page<AccountSummary>> ListAsync(int page, int pageSize) => throw new NotSupportedException();
 
         public Task<bool> MakeAdminAsync(string email) => throw new NotSupportedException();
@@ -119,5 +124,7 @@ public class SessionServiceTests
             Tokens.RemoveAll(token => token.FamilyId == familyId);
             return Task.CompletedTask;
         }
+
+        public Task RevokeAllAsync(Guid userId, DateTimeOffset now) => throw new NotSupportedException();
     }
 }

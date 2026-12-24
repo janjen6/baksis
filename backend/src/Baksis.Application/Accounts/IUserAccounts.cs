@@ -15,6 +15,13 @@ public interface IUserAccounts
     /// <returns>False when the code is wrong, expired or already used.</returns>
     Task<bool> ConfirmEmailAsync(string email, string code);
 
+    /// <returns>A code, or null when there is no account or a code was just sent.</returns>
+    Task<AddressedCode?> CreatePasswordResetCodeAsync(string email);
+
+    /// <summary>Sets a new password, confirms the email and unlocks the account.</summary>
+    /// <returns>The account id, or null when the code is wrong, expired or already used.</returns>
+    Task<Guid?> ResetPasswordAsync(string email, string code, string newPassword);
+
     Task<UserProfile?> FindAsync(Guid userId);
 
     /// <returns>One page of accounts, the newest first. The first page is number 1.</returns>

@@ -36,6 +36,7 @@ public static class DependencyInjection
                 options.Password.RequireNonAlphanumeric = false;
 
                 options.Tokens.EmailConfirmationTokenProvider = EmailCodeTokenProvider.Name;
+                options.Tokens.PasswordResetTokenProvider = EmailCodeTokenProvider.Name;
 
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);

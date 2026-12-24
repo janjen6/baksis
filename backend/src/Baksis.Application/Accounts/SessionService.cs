@@ -58,6 +58,9 @@ public sealed class SessionService(
         }
     }
 
+    /// <summary>Signs the user out on every device.</summary>
+    public Task EndAllAsync(Guid userId) => refreshTokens.RevokeAllAsync(userId, timeProvider.GetUtcNow());
+
     private static string CreateSecret() => Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
 
     // A fast hash is enough here. Unlike a password, 32 random bytes cannot be guessed.

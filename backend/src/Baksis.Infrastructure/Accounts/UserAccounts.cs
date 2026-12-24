@@ -84,6 +84,32 @@ internal sealed class UserAccounts(
         await userManager.FindByEmailAsync(email) is { } user
         && (await userManager.ConfirmEmailAsync(user, code)).Succeeded;
 
+    public async Task<AddressedCode?> CreatePasswordResetCodeAsync(string email)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        return user is not null
+            && await emailCodes.CanGenerateAsync(UserManager<User>.ResetPasswordTokenPurpose, userManager, user)
+                ? new AddressedCode(user.Email!, await userManager.GeneratePasswordResetTokenAsync(user))
+                : null;
+    }
+
+    public async Task<Guid?> ResetPasswordAsync(string email, string code, string newPassword)
+    {
+        if (await userManager.FindByEmailAsync(email) is not { } user)
+        {
+            return null;
+        }
+
+        // Whoever has the code owns the address, and is not the one who guessed passwords.
+        // Identity saves these changes with the new password. If the code is wrong, it saves nothing.
+        user.EmailConfirmed = true;
+        user.LockoutEnd = null;
+        user.AccessFailedCount = 0;
+
+        var result = await userManager.ResetPasswordAsync(user, code, newPassword);
+        return result.Succeeded ? user.Id : null;
+    }
+
     public async Task<UserProfile?> FindAsync(Guid userId) =>
         await userManager.FindByIdAsync(userId.ToString()) is { } user ? ToProfile(user) : null;
 

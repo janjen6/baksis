@@ -14,4 +14,7 @@ public interface IRefreshTokenStore
 
     /// <summary>Revokes every token that comes from the same sign-in.</summary>
     Task RevokeFamilyAsync(Guid familyId, DateTimeOffset now);
+
+    /// <summary>Revokes every token of the user, on all devices.</summary>
+    Task RevokeAllAsync(Guid userId, DateTimeOffset now);
 }

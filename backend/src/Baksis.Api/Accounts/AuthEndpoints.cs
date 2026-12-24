@@ -22,6 +22,12 @@ internal static class AuthEndpoints
         auth.MapPost("/resend-confirmation", ResendConfirmationAsync)
             .WithValidation<EmailRequest>()
             .AllowAnonymous();
+        auth.MapPost("/forgot-password", ForgotPasswordAsync)
+            .WithValidation<EmailRequest>()
+            .AllowAnonymous();
+        auth.MapPost("/reset-password", ResetPasswordAsync)
+            .WithValidation<ResetPasswordRequest>()
+            .AllowAnonymous();
         auth.MapPost("/login", LoginAsync)
             .WithValidation<LoginRequest>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
@@ -58,6 +64,20 @@ internal static class AuthEndpoints
         await accounts.SendConfirmationAsync(request.Email);
         return TypedResults.Accepted((string?)null);
     }
+
+    // Always the same answer, for the same reason as above.
+    private static async Task<Accepted> ForgotPasswordAsync(EmailRequest request, AccountService accounts)
+    {
+        await accounts.SendPasswordResetAsync(request.Email);
+        return TypedResults.Accepted((string?)null);
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ResetPasswordAsync(
+        ResetPasswordRequest request,
+        AccountService accounts) =>
+        await accounts.ResetPasswordAsync(request.Email, request.Code, request.NewPassword)
+            ? TypedResults.NoContent()
+            : WrongCode();
 
     private static async Task<Results<Ok<SessionTokens>, ProblemHttpResult>> LoginAsync(
         LoginRequest request,
