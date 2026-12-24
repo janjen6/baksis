@@ -1,5 +1,7 @@
 using Baksis.Application.Accounts;
+using Baksis.Application.Email;
 using Baksis.Infrastructure.Accounts;
+using Baksis.Infrastructure.Email;
 using Baksis.Infrastructure.Health;
 using Baksis.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -33,12 +35,21 @@ public static class DependencyInjection
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
 
+                options.Tokens.EmailConfirmationTokenProvider = EmailCodeTokenProvider.Name;
+
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             })
-            .AddEntityFrameworkStores<BaksisDbContext>();
+            .AddEntityFrameworkStores<BaksisDbContext>()
+            .AddTokenProvider<EmailCodeTokenProvider>(EmailCodeTokenProvider.Name);
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+
+        services.AddOptions<EmailOptions>()
+            .BindConfiguration(EmailOptions.SectionName)
+            .Validate(options => options.Host != "" && options.From != "", "Email:Host and Email:From are required.")
+            .ValidateOnStart();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
 
         services.AddSingleton<IConnectionMultiplexer>(provider =>
         {

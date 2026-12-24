@@ -6,8 +6,14 @@ public interface IUserAccounts
     /// <returns>The new account, or null when the email is already taken.</returns>
     Task<UserProfile?> CreateAsync(string email, string password, string displayName);
 
-    /// <returns>The account, or null when the email, the password or a locked account does not allow sign-in.</returns>
-    Task<UserProfile?> CheckPasswordAsync(string email, string password);
+    /// <returns>The account, or null when the email or password is wrong or the account is locked.</returns>
+    Task<PasswordCheck?> CheckPasswordAsync(string email, string password);
+
+    /// <returns>A code, or null when there is no account, it is already confirmed or a code was just sent.</returns>
+    Task<AddressedCode?> CreateConfirmationCodeAsync(string email);
+
+    /// <returns>False when the code is wrong, expired or already used.</returns>
+    Task<bool> ConfirmEmailAsync(string email, string code);
 
     Task<UserProfile?> FindAsync(Guid userId);
 

@@ -7,7 +7,10 @@ using Npgsql;
 
 namespace Baksis.Infrastructure.Accounts;
 
-internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider timeProvider) : IUserAccounts
+internal sealed class UserAccounts(
+    UserManager<User> userManager,
+    EmailCodeTokenProvider emailCodes,
+    TimeProvider timeProvider) : IUserAccounts
 {
     public async Task<UserProfile?> CreateAsync(string email, string password, string displayName)
     {
@@ -38,11 +41,11 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
             return null;
         }
 
-        EnsureSucceeded(result);
+        result.EnsureSucceeded();
         return ToProfile(user);
     }
 
-    public async Task<UserProfile?> CheckPasswordAsync(string email, string password)
+    public async Task<PasswordCheck?> CheckPasswordAsync(string email, string password)
     {
         var user = await userManager.FindByEmailAsync(email);
         if (user is null)
@@ -65,8 +68,21 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
-        return ToProfile(user);
+        return new PasswordCheck(ToProfile(user), user.EmailConfirmed);
     }
+
+    public async Task<AddressedCode?> CreateConfirmationCodeAsync(string email)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+        return user is { EmailConfirmed: false }
+            && await emailCodes.CanGenerateAsync(UserManager<User>.ConfirmEmailTokenPurpose, userManager, user)
+                ? new AddressedCode(user.Email!, await userManager.GenerateEmailConfirmationTokenAsync(user))
+                : null;
+    }
+
+    public async Task<bool> ConfirmEmailAsync(string email, string code) =>
+        await userManager.FindByEmailAsync(email) is { } user
+        && (await userManager.ConfirmEmailAsync(user, code)).Succeeded;
 
     public async Task<UserProfile?> FindAsync(Guid userId) =>
         await userManager.FindByIdAsync(userId.ToString()) is { } user ? ToProfile(user) : null;
@@ -93,19 +109,9 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
         }
 
         user.Role = UserRole.Admin;
-        EnsureSucceeded(await userManager.UpdateAsync(user));
+        (await userManager.UpdateAsync(user)).EnsureSucceeded();
         return true;
     }
 
     private static UserProfile ToProfile(User user) => new(user.Id, user.Email!, user.DisplayName, user.Role);
-
-    // Input is validated before it gets here, so an error from Identity is a bug.
-    private static void EnsureSucceeded(IdentityResult result)
-    {
-        if (!result.Succeeded)
-        {
-            throw new InvalidOperationException(
-                $"Identity failed: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
-        }
-    }
 }

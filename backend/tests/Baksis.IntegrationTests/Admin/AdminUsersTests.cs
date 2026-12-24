@@ -17,7 +17,7 @@ public sealed class AdminUsersTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Request_without_a_token_gets_401_and_a_regular_user_gets_403()
     {
-        var user = await _client.StartSessionAsync();
+        var user = await _client.StartSessionAsync(factory.Inbox);
 
         using var anonymous = await _client.GetAsync(Path, accessToken: null);
         using var regular = await _client.GetAsync(Path, user.AccessToken);
@@ -62,7 +62,7 @@ public sealed class AdminUsersTests(BaksisApiFactory factory) : IDisposable
 
     private async Task<string> SignInAsAdminAsync()
     {
-        var regular = await _client.StartSessionAsync();
+        var regular = await _client.StartSessionAsync(factory.Inbox);
         using var me = await _client.GetMeAsync(regular.AccessToken);
         var profile = await me.ReadAsync<UserProfile>();
         Assert.Equal(0, await MakeAdminCommand.RunAsync(factory.Services, profile.Email));

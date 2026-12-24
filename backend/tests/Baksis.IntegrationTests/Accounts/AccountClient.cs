@@ -27,11 +27,25 @@ internal static class AccountClient
         client.PostAsJsonAsync(
             "/api/v1/auth/login", new { email, password }, TestContext.Current.CancellationToken);
 
+    public static Task<HttpResponseMessage> ConfirmEmailAsync(this HttpClient client, string email, string code) =>
+        client.PostAsJsonAsync(
+            "/api/v1/auth/confirm-email", new { email, code }, TestContext.Current.CancellationToken);
+
+    /// <summary>Creates a new account and confirms its email with the code from the inbox.</summary>
+    public static async Task<UserProfile> RegisterConfirmedAsync(
+        this HttpClient client, TestInbox inbox, string email)
+    {
+        using var registered = await client.RegisterAsync(email);
+        using var confirmed = await client.ConfirmEmailAsync(email, await inbox.ReadCodeAsync(email));
+        confirmed.EnsureSuccessStatusCode();
+        return await registered.ReadAsync<UserProfile>();
+    }
+
     /// <summary>Creates a new account and signs it in.</summary>
-    public static async Task<SessionTokens> StartSessionAsync(this HttpClient client)
+    public static async Task<SessionTokens> StartSessionAsync(this HttpClient client, TestInbox inbox)
     {
         var email = NewEmail();
-        using var registered = await client.RegisterAsync(email);
+        await client.RegisterConfirmedAsync(inbox, email);
         using var login = await client.LoginAsync(email, Password);
         return await login.ReadAsync<SessionTokens>();
     }

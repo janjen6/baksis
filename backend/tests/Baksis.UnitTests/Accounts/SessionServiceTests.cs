@@ -77,8 +77,12 @@ public class SessionServiceTests
         public Task<UserProfile?> CreateAsync(string email, string password, string displayName) =>
             throw new NotSupportedException();
 
-        public Task<UserProfile?> CheckPasswordAsync(string email, string password) =>
+        public Task<PasswordCheck?> CheckPasswordAsync(string email, string password) =>
             throw new NotSupportedException();
+
+        public Task<AddressedCode?> CreateConfirmationCodeAsync(string email) => throw new NotSupportedException();
+
+        public Task<bool> ConfirmEmailAsync(string email, string code) => throw new NotSupportedException();
 
         public Task<Page<AccountSummary>> ListAsync(int page, int pageSize) => throw new NotSupportedException();
 
