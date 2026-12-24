@@ -11,6 +11,8 @@ namespace Baksis.IntegrationTests;
 /// <summary>Runs the real API against PostgreSQL and Redis in containers, with all migrations applied.</summary>
 public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string JwtSigningKey = "integration-tests-signing-key-0123456789";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:8-alpine").Build();
 
@@ -33,5 +35,6 @@ public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLif
     {
         builder.UseSetting("ConnectionStrings:Postgres", _postgres.GetConnectionString());
         builder.UseSetting("ConnectionStrings:Redis", _redis.GetConnectionString());
+        builder.UseSetting("Jwt:SigningKey", JwtSigningKey);
     }
 }
