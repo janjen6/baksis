@@ -2,7 +2,7 @@
 
 A mobile app for giving and receiving tips by QR code, without cash. A guest scans a code, picks an amount and pays. The first market is Austria, in EUR.
 
-**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in and sign out. Payments come later.
+**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in, reset your password, change your name and delete your account. Payments come later.
 
 ## Stack
 
@@ -88,6 +88,8 @@ The app finds the API on the computer that serves it. To use another address, se
 | POST | `/api/v1/auth/refresh` | anyone with a refresh token | Returns a new pair. The old refresh token stops working |
 | POST | `/api/v1/auth/logout` | signed-in user | Ends the session of the given refresh token |
 | GET | `/api/v1/users/me` | signed-in user | Returns your profile |
+| PATCH | `/api/v1/users/me` | signed-in user | Changes your display name |
+| POST | `/api/v1/users/me/delete` | signed-in user | Deletes your account for good. Needs the password |
 | GET | `/api/v1/admin/users` | admin | Lists accounts, with `page` and `pageSize` |
 
 If a refresh token is used twice, its whole session ends, because a stolen copy may be in use.

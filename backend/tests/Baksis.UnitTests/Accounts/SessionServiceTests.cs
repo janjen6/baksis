@@ -91,6 +91,11 @@ public class SessionServiceTests
 
         public Task<Page<AccountSummary>> ListAsync(int page, int pageSize) => throw new NotSupportedException();
 
+        public Task<UserProfile?> ChangeDisplayNameAsync(Guid userId, string displayName) =>
+            throw new NotSupportedException();
+
+        public Task<bool> DeleteAsync(Guid userId, string password) => throw new NotSupportedException();
+
         public Task<bool> MakeAdminAsync(string email) => throw new NotSupportedException();
     }
 

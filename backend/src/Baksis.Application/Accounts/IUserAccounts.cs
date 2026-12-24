@@ -24,6 +24,13 @@ public interface IUserAccounts
 
     Task<UserProfile?> FindAsync(Guid userId);
 
+    /// <returns>The changed account, or null when it no longer exists.</returns>
+    Task<UserProfile?> ChangeDisplayNameAsync(Guid userId, string displayName);
+
+    /// <summary>Deletes the account for good, together with its sessions.</summary>
+    /// <returns>False when the password is wrong, the account is locked or it no longer exists.</returns>
+    Task<bool> DeleteAsync(Guid userId, string password);
+
     /// <returns>One page of accounts, the newest first. The first page is number 1.</returns>
     Task<Page<AccountSummary>> ListAsync(int page, int pageSize);
 

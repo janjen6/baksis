@@ -60,10 +60,15 @@ internal static class AccountClient
     public static Task<HttpResponseMessage> GetMeAsync(this HttpClient client, string? accessToken) =>
         client.GetAsync("/api/v1/users/me", accessToken);
 
-    public static async Task<HttpResponseMessage> GetAsync(this HttpClient client, string path, string? accessToken)
+    public static Task<HttpResponseMessage> GetAsync(this HttpClient client, string path, string? accessToken) =>
+        client.SendAsync(HttpMethod.Get, path, accessToken);
+
+    public static async Task<HttpResponseMessage> SendAsync(
+        this HttpClient client, HttpMethod method, string path, string? accessToken, object? body = null)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        using var request = new HttpRequestMessage(method, path);
         request.Headers.Authorization = accessToken is null ? null : new("Bearer", accessToken);
+        request.Content = body is null ? null : JsonContent.Create(body);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 }

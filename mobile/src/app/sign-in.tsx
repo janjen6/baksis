@@ -9,9 +9,14 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 import { session } from '@/session';
 
+const doneTexts: Record<string, string> = {
+  confirmed: 'Your email is confirmed. Sign in to continue.',
+  reset: 'Your password is changed. Sign in with the new one.',
+};
+
 export default function SignInScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ email?: string; confirmed?: string }>();
+  const params = useLocalSearchParams<{ email?: string; done?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');
 
@@ -30,7 +35,7 @@ export default function SignInScreen() {
 
   return (
     <Screen>
-      {params.confirmed && !message ? <Message text="Your email is confirmed. Sign in to continue." /> : null}
+      <Message text={params.done && !message ? doneTexts[params.done] : undefined} />
       <Message text={message} tone="error" />
       <TextField
         label="Email"
@@ -51,6 +56,12 @@ export default function SignInScreen() {
         onSubmitEditing={submit}
       />
       <Button title="Sign in" onPress={submit} busy={busy} />
+      <Button
+        title="Forgot password?"
+        variant="text"
+        disabled={busy}
+        onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.trim() } })}
+      />
     </Screen>
   );
 }

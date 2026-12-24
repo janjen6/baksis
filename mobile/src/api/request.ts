@@ -4,7 +4,7 @@ import { getApiUrl } from './config';
 const TIMEOUT_MS = 15_000;
 
 export type RequestOptions = {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PATCH';
   body?: unknown;
   accessToken?: string;
 };

@@ -24,6 +24,12 @@ export const confirmEmail = (email: string, code: string) =>
 export const resendConfirmation = (email: string) =>
   request<void>('/auth/resend-confirmation', { method: 'POST', body: { email } });
 
+export const forgotPassword = (email: string) =>
+  request<void>('/auth/forgot-password', { method: 'POST', body: { email } });
+
+export const resetPassword = (email: string, code: string, newPassword: string) =>
+  request<void>('/auth/reset-password', { method: 'POST', body: { email, code, newPassword } });
+
 export const login = (email: string, password: string) =>
   request<SessionTokens>('/auth/login', { method: 'POST', body: { email, password } });
 
