@@ -55,20 +55,9 @@ internal sealed class UserAccounts(
             return null;
         }
 
-        var isCorrect = await userManager.CheckPasswordAsync(user, password);
-        if (await userManager.IsLockedOutAsync(user))
-        {
-            return null;
-        }
-
-        if (!isCorrect)
-        {
-            await userManager.AccessFailedAsync(user);
-            return null;
-        }
-
-        await userManager.ResetAccessFailedCountAsync(user);
-        return new PasswordCheck(ToProfile(user), user.EmailConfirmed);
+        return await IsPasswordCorrectAsync(user, password)
+            ? new PasswordCheck(ToProfile(user), user.EmailConfirmed)
+            : null;
     }
 
     public async Task<AddressedCode?> CreateConfirmationCodeAsync(string email)
@@ -113,6 +102,31 @@ internal sealed class UserAccounts(
     public async Task<UserProfile?> FindAsync(Guid userId) =>
         await userManager.FindByIdAsync(userId.ToString()) is { } user ? ToProfile(user) : null;
 
+    public async Task<UserProfile?> ChangeDisplayNameAsync(Guid userId, string displayName)
+    {
+        if (await userManager.FindByIdAsync(userId.ToString()) is not { } user)
+        {
+            return null;
+        }
+
+        user.DisplayName = displayName;
+        (await userManager.UpdateAsync(user)).EnsureSucceeded();
+        return ToProfile(user);
+    }
+
+    public async Task<bool> DeleteAsync(Guid userId, string password)
+    {
+        if (await userManager.FindByIdAsync(userId.ToString()) is not { } user
+            || !await IsPasswordCorrectAsync(user, password))
+        {
+            return false;
+        }
+
+        // The database deletes the refresh tokens together with the account.
+        (await userManager.DeleteAsync(user)).EnsureSucceeded();
+        return true;
+    }
+
     public async Task<Page<AccountSummary>> ListAsync(int page, int pageSize)
     {
         var totalCount = await userManager.Users.CountAsync();
@@ -136,6 +150,25 @@ internal sealed class UserAccounts(
 
         user.Role = UserRole.Admin;
         (await userManager.UpdateAsync(user)).EnsureSucceeded();
+        return true;
+    }
+
+    /// <summary>Counts wrong passwords and locks the account after too many, wherever the password is asked for.</summary>
+    private async Task<bool> IsPasswordCorrectAsync(User user, string password)
+    {
+        var isCorrect = await userManager.CheckPasswordAsync(user, password);
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            return false;
+        }
+
+        if (!isCorrect)
+        {
+            await userManager.AccessFailedAsync(user);
+            return false;
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
         return true;
     }
 
