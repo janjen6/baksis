@@ -18,7 +18,7 @@ export default function ConfirmEmailScreen() {
   const confirm = useSubmit(async () => {
     setIsCodeSent(false);
     await confirmEmail(email, code.trim());
-    router.dismissTo({ pathname: '/sign-in', params: { email, confirmed: 'yes' } });
+    router.dismissTo({ pathname: '/sign-in', params: { email, done: 'confirmed' } });
   });
   const resend = useSubmit(async () => {
     setIsCodeSent(false);

@@ -9,6 +9,7 @@ const light = {
   primary: '#0F766E',
   onPrimary: '#FFFFFF',
   danger: '#B42318',
+  onDanger: '#FFFFFF',
 };
 
 const dark: typeof light = {
@@ -20,6 +21,7 @@ const dark: typeof light = {
   primary: '#2DD4BF',
   onPrimary: '#04211D',
   danger: '#FDA29B',
+  onDanger: '#3B0A06',
 };
 
 export type Color = keyof typeof light;

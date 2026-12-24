@@ -51,6 +51,8 @@ export default function RootLayout() {
             <Stack.Screen name="register" options={{ title: 'Create account' }} />
             <Stack.Screen name="confirm-email" options={{ title: 'Confirm email' }} />
             <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
+            <Stack.Screen name="forgot-password" options={{ title: 'Forgot password' }} />
+            <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
           </Stack.Protected>
         </Stack>
         <StatusBar style="auto" />

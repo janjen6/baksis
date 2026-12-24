@@ -1,13 +1,22 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 
-import { spacing, useColors } from '@/theme';
+import { type Color, spacing, useColors } from '@/theme';
 
 import { AppText } from './app-text';
+
+type Look = { background?: Color; border?: Color; content: Color };
+
+const looks = {
+  primary: { background: 'primary', border: 'primary', content: 'onPrimary' },
+  secondary: { border: 'primary', content: 'primary' },
+  danger: { background: 'danger', border: 'danger', content: 'onDanger' },
+  text: { content: 'primary' },
+} satisfies Record<string, Look>;
 
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: keyof typeof looks;
   disabled?: boolean;
   /** Shows a spinner and blocks a second press while the first one is still working. */
   busy?: boolean;
@@ -15,8 +24,8 @@ type Props = {
 
 export function Button({ title, onPress, variant = 'primary', disabled = false, busy = false }: Props) {
   const colors = useColors();
-  const isPrimary = variant === 'primary';
   const isBlocked = disabled || busy;
+  const { background, border, content }: Look = looks[variant];
 
   return (
     <Pressable
@@ -28,15 +37,15 @@ export function Button({ title, onPress, variant = 'primary', disabled = false, 
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: isPrimary ? colors.primary : 'transparent',
-          borderColor: colors.primary,
+          backgroundColor: background ? colors[background] : 'transparent',
+          borderColor: border ? colors[border] : 'transparent',
           opacity: disabled ? 0.45 : pressed ? 0.75 : 1,
         },
       ]}>
       {busy ? (
-        <ActivityIndicator color={isPrimary ? colors.onPrimary : colors.primary} />
+        <ActivityIndicator color={colors[content]} />
       ) : (
-        <AppText variant="label" color={isPrimary ? 'onPrimary' : 'primary'} style={styles.title}>
+        <AppText variant="label" color={content} style={styles.title}>
           {title}
         </AppText>
       )}
