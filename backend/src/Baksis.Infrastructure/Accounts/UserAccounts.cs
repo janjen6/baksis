@@ -1,4 +1,6 @@
+using Baksis.Application;
 using Baksis.Application.Accounts;
+using Baksis.Domain.Accounts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -31,19 +33,13 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
             return null;
         }
 
-        if (result.Succeeded)
-        {
-            return ToProfile(user);
-        }
-
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.DuplicateEmail)))
         {
             return null;
         }
 
-        // Input is validated before it gets here, so any other error is a bug.
-        throw new InvalidOperationException(
-            $"Account was not created: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
+        EnsureSucceeded(result);
+        return ToProfile(user);
     }
 
     public async Task<UserProfile?> CheckPasswordAsync(string email, string password)
@@ -75,5 +71,41 @@ internal sealed class UserAccounts(UserManager<User> userManager, TimeProvider t
     public async Task<UserProfile?> FindAsync(Guid userId) =>
         await userManager.FindByIdAsync(userId.ToString()) is { } user ? ToProfile(user) : null;
 
-    private static UserProfile ToProfile(User user) => new(user.Id, user.Email!, user.DisplayName);
+    public async Task<Page<AccountSummary>> ListAsync(int page, int pageSize)
+    {
+        var totalCount = await userManager.Users.CountAsync();
+        var accounts = await userManager.Users
+            .OrderByDescending(user => user.CreatedAt)
+            .ThenBy(user => user.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(user => new AccountSummary(user.Id, user.Email!, user.DisplayName, user.Role, user.CreatedAt))
+            .ToListAsync();
+
+        return new Page<AccountSummary>(accounts, totalCount);
+    }
+
+    public async Task<bool> MakeAdminAsync(string email)
+    {
+        if (await userManager.FindByEmailAsync(email) is not { } user)
+        {
+            return false;
+        }
+
+        user.Role = UserRole.Admin;
+        EnsureSucceeded(await userManager.UpdateAsync(user));
+        return true;
+    }
+
+    private static UserProfile ToProfile(User user) => new(user.Id, user.Email!, user.DisplayName, user.Role);
+
+    // Input is validated before it gets here, so an error from Identity is a bug.
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(
+                $"Identity failed: {string.Join(", ", result.Errors.Select(error => error.Code))}.");
+        }
+    }
 }

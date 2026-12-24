@@ -1,4 +1,6 @@
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Baksis.Application.Accounts;
 
 namespace Baksis.IntegrationTests.Accounts;
@@ -6,6 +8,11 @@ namespace Baksis.IntegrationTests.Accounts;
 /// <summary>Sends the account requests that several tests need.</summary>
 internal static class AccountClient
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
     public const string Password = "correct horse battery";
 
     public static string NewEmail() => $"{Guid.NewGuid():N}@example.com";
@@ -34,11 +41,14 @@ internal static class AccountClient
 
     public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
         (await response.EnsureSuccessStatusCode().Content
-            .ReadFromJsonAsync<T>(TestContext.Current.CancellationToken))!;
+            .ReadFromJsonAsync<T>(JsonOptions, TestContext.Current.CancellationToken))!;
 
-    public static async Task<HttpResponseMessage> GetMeAsync(this HttpClient client, string? accessToken)
+    public static Task<HttpResponseMessage> GetMeAsync(this HttpClient client, string? accessToken) =>
+        client.GetAsync("/api/v1/users/me", accessToken);
+
+    public static async Task<HttpResponseMessage> GetAsync(this HttpClient client, string path, string? accessToken)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/users/me");
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Authorization = accessToken is null ? null : new("Bearer", accessToken);
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }

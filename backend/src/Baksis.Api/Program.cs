@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using Baksis.Api.Accounts;
+using Baksis.Api.Admin;
 using Baksis.Api.Authentication;
 using Baksis.Application;
 using Baksis.Infrastructure;
@@ -10,12 +12,22 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecurityTransformer>());
 builder.Services.AddProblemDetails();
+
+// Send enums as names, because a number such as 2 says nothing to the reader.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.AddJwtAuthentication();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 
 var app = builder.Build();
+
+if (args is [MakeAdminCommand.Name, var email])
+{
+    return await MakeAdminCommand.RunAsync(app.Services, email);
+}
 
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
@@ -45,5 +57,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapAuthEndpoints();
 api.MapUserEndpoints();
+api.MapAdminEndpoints();
 
 app.Run();
+return 0;

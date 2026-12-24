@@ -50,7 +50,7 @@ internal static class AuthEndpoints
         // One message for every reason, so it does not reveal which emails are registered.
         return profile is null
             ? TypedResults.Problem("Wrong email or password.", statusCode: StatusCodes.Status401Unauthorized)
-            : TypedResults.Ok(await sessions.StartAsync(profile.Id));
+            : TypedResults.Ok(await sessions.StartAsync(profile));
     }
 
     private static async Task<Results<Ok<SessionTokens>, ProblemHttpResult>> RefreshAsync(

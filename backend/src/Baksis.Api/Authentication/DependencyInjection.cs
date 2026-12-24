@@ -1,4 +1,5 @@
 using Baksis.Application.Accounts;
+using Baksis.Domain.Accounts;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -16,7 +17,8 @@ internal static class DependencyInjection
             .ValidateOnStart();
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
-        services.AddAuthorization();
+        services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)));
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
             .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
@@ -29,6 +31,8 @@ internal static class DependencyInjection
                     ValidAudience = jwt.Value.Audience,
                     IssuerSigningKey = jwt.Value.GetSecurityKey(),
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+
+                    RoleClaimType = JwtAccessTokenIssuer.RoleClaim,
 
                     // The default lets an expired token work for 5 more minutes.
                     ClockSkew = TimeSpan.FromSeconds(30),
