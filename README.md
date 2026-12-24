@@ -2,7 +2,7 @@
 
 A mobile app for giving and receiving tips by QR code, without cash. A guest scans a code, picks an amount and pays. The first market is Austria, in EUR.
 
-**Status:** v0.2, accounts. The backend has registration, email confirmation, sign-in, password reset and an admin role. The mobile app comes next, then payments.
+**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in and sign out. Payments come later.
 
 ## Stack
 
@@ -12,9 +12,9 @@ A mobile app for giving and receiving tips by QR code, without cash. A guest sca
 | Accounts | ASP.NET Core Identity, JWT access tokens, rotating refresh tokens |
 | Email | MailKit, with Mailpit as the local inbox |
 | Data | PostgreSQL 18, Redis 8 |
-| Tests | xUnit, Testcontainers |
+| Mobile | React Native (Expo SDK 58), Expo Router, TanStack Query, TypeScript |
+| Tests | xUnit, Testcontainers, Jest |
 | CI | GitHub Actions |
-| Mobile (planned) | React Native (Expo), TypeScript |
 | Web (planned) | React, TypeScript |
 | Payments (planned) | Stripe Connect |
 
@@ -51,6 +51,30 @@ The signing key is a secret, so it stays on your computer and never goes into Gi
 | http://localhost:5117/health/ready | Whether PostgreSQL and Redis respond too |
 | http://localhost:8025 | Every email that the API sent. Nothing leaves your computer |
 
+## Run the mobile app
+
+You need [Node.js 24](https://nodejs.org) and the running backend from the previous section.
+
+```shell
+cd mobile
+npm install
+npm start
+```
+
+Then choose where to open the app:
+
+- **In the browser:** press `w`. This is the fastest preview, but a page reload signs you out, because a browser has no secure storage.
+- **On your phone:** install [Expo Go](https://expo.dev/go) and scan the QR code from the terminal. The phone and the computer must be on the same Wi-Fi. Start the API with `dotnet run --project src/Baksis.Api --launch-profile lan`, so that the phone can reach it, and allow it if Windows Firewall asks.
+
+The app finds the API on the computer that serves it. To use another address, set `EXPO_PUBLIC_API_URL`, for example in `mobile/.env.local`.
+
+| Folder in `mobile/src` | Contains |
+| --- | --- |
+| `app` | Screens. The file name is the address, so `sign-in.tsx` is `/sign-in` |
+| `api` | Calls to the API and its errors |
+| `session` | Tokens: secure storage, automatic refresh, sign-out |
+| `components` | Shared buttons, fields and texts |
+
 ## Accounts API
 
 | Method | Path | Who | What it does |
@@ -78,6 +102,8 @@ The new role applies at the next sign-in or refresh.
 
 ## Run the tests
 
+### Backend
+
 Docker must be running, because the integration tests start their own PostgreSQL, Redis and Mailpit.
 
 ```shell
@@ -90,3 +116,16 @@ To run only one class while you work on it:
 ```shell
 dotnet test --project tests/Baksis.IntegrationTests --filter-class "*ResetPasswordTests"
 ```
+
+### Mobile
+
+These need neither Docker nor a phone.
+
+```shell
+cd mobile
+npm run lint
+npm run typecheck
+npm test
+```
+
+`npx jest --watch` runs the affected tests again on every save.
