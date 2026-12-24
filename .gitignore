@@ -480,3 +480,11 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local environment and frontend
+.env
+.env.*
+!.env.example
+node_modules/
+.expo/
+dist/
