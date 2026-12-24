@@ -53,6 +53,12 @@ export class Session {
     await this.forget();
   }
 
+  /** Deletes the account on the server. The phone forgets the session only when that worked. */
+  async deleteAccount(password: string): Promise<void> {
+    await this.request('/users/me/delete', { method: 'POST', body: { password } });
+    await this.forget();
+  }
+
   /** Sends a request as the signed-in user. When the access token has expired, gets a new one and tries again. */
   async request<T>(path: string, options: Omit<RequestOptions, 'accessToken'> = {}): Promise<T> {
     const accessToken = this.accessToken ?? (await this.refresh());

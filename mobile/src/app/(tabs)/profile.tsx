@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -10,6 +11,7 @@ import { session } from '@/session';
 import { useProfile } from '@/session/use-profile';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const profile = useProfile();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -24,6 +26,7 @@ export default function ProfileScreen() {
         <>
           <Detail label="Display name" value={profile.data.displayName} />
           <Detail label="Email" value={profile.data.email} />
+          <Button title="Edit name" variant="secondary" onPress={() => router.push('/edit-name')} />
         </>
       ) : profile.isError ? (
         <>
@@ -34,6 +37,12 @@ export default function ProfileScreen() {
         <ActivityIndicator aria-label="Loading your profile" />
       )}
       <Button title="Sign out" variant="secondary" onPress={signOut} busy={isSigningOut} />
+      <Button
+        title="Delete account"
+        variant="text"
+        disabled={isSigningOut}
+        onPress={() => router.push('/delete-account')}
+      />
     </Screen>
   );
 }

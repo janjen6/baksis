@@ -35,6 +35,9 @@ class FakeApi {
       this.endSession();
       return respond(204);
     }
+    if (path === '/users/me/delete' && body.password !== 'correct horse') {
+      return respond(400, { errors: { Password: ['Wrong password.'] } });
+    }
     return respond(200, { path });
   });
 
@@ -192,6 +195,17 @@ test('signing out during a refresh ends the session for good', async () => {
   await Promise.all([slow, session.signOut()]);
 
   expect(api.refreshCount).toBe(1);
+  expect(session.getStatus()).toBe('signedOut');
+  expect(storage.saved).toBeNull();
+});
+
+test('deleting the account signs out only when the server accepts the password', async () => {
+  const { session, storage } = await signIn();
+
+  await expect(session.deleteAccount('wrong')).rejects.toMatchObject({ fieldErrors: { password: 'Wrong password.' } });
+  expect(session.getStatus()).toBe('signedIn');
+
+  await session.deleteAccount('correct horse');
   expect(session.getStatus()).toBe('signedOut');
   expect(storage.saved).toBeNull();
 });
