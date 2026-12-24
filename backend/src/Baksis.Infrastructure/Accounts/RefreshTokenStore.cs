@@ -31,9 +31,15 @@ internal sealed class RefreshTokenStore(BaksisDbContext dbContext) : IRefreshTok
         }
     }
 
-    public async Task RevokeFamilyAsync(Guid familyId, DateTimeOffset now)
+    public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset now) =>
+        RevokeAsync(dbContext.RefreshTokens.Where(token => token.FamilyId == familyId), now);
+
+    public Task RevokeAllAsync(Guid userId, DateTimeOffset now) =>
+        RevokeAsync(dbContext.RefreshTokens.Where(token => token.UserId == userId), now);
+
+    private static async Task RevokeAsync(IQueryable<RefreshToken> tokens, DateTimeOffset now)
     {
-        var active = dbContext.RefreshTokens.Where(token => token.FamilyId == familyId && token.RevokedAt == null);
+        var active = tokens.Where(token => token.RevokedAt == null);
 
         // A rotation that commits during the update adds a token that the update did not see, so check again.
         do

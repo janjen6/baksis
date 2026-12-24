@@ -13,7 +13,7 @@ public sealed class SessionTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Refresh_returns_new_tokens_that_work()
     {
-        var first = await _client.StartSessionAsync();
+        var first = await _client.StartSessionAsync(factory.Inbox);
 
         using var response = await _client.RefreshAsync(first.RefreshToken);
 
@@ -26,7 +26,7 @@ public sealed class SessionTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Using_a_token_twice_ends_the_session()
     {
-        var first = await _client.StartSessionAsync();
+        var first = await _client.StartSessionAsync(factory.Inbox);
         using var refresh = await _client.RefreshAsync(first.RefreshToken);
         var second = await refresh.ReadAsync<SessionTokens>();
 
@@ -40,7 +40,7 @@ public sealed class SessionTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Token_sent_many_times_at_once_works_once_and_ends_the_session()
     {
-        var first = await _client.StartSessionAsync();
+        var first = await _client.StartSessionAsync(factory.Inbox);
 
         var responses = await Task.WhenAll(
             Enumerable.Range(0, 8).Select(_ => _client.RefreshAsync(first.RefreshToken)));
@@ -63,7 +63,7 @@ public sealed class SessionTests(BaksisApiFactory factory) : IDisposable
     public async Task Logout_ends_only_this_session()
     {
         var email = AccountClient.NewEmail();
-        using var registered = await _client.RegisterAsync(email);
+        await _client.RegisterConfirmedAsync(factory.Inbox, email);
         using var phoneLogin = await _client.LoginAsync(email, AccountClient.Password);
         using var tabletLogin = await _client.LoginAsync(email, AccountClient.Password);
         var phone = await phoneLogin.ReadAsync<SessionTokens>();

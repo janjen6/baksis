@@ -15,13 +15,13 @@ public sealed class LoginTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Access_token_from_login_opens_the_profile()
     {
-        using var registered = await _client.RegisterAsync(_email);
+        var profile = await _client.RegisterConfirmedAsync(factory.Inbox, _email);
         using var login = await _client.LoginAsync(_email, AccountClient.Password);
         var tokens = await login.ReadAsync<SessionTokens>();
 
         using var response = await _client.GetMeAsync(tokens.AccessToken);
 
-        Assert.Equal(await registered.ReadAsync<UserProfile>(), await response.ReadAsync<UserProfile>());
+        Assert.Equal(profile, await response.ReadAsync<UserProfile>());
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class LoginTests(BaksisApiFactory factory) : IDisposable
     [Fact]
     public async Task Account_is_locked_after_five_wrong_passwords()
     {
-        using var registered = await _client.RegisterAsync(_email);
+        await _client.RegisterConfirmedAsync(factory.Inbox, _email);
         for (var attempt = 0; attempt < 5; attempt++)
         {
             using var wrong = await _client.LoginAsync(_email, "wrong password");

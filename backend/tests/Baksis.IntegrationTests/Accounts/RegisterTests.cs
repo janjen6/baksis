@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using Baksis.Application.Accounts;
+using Baksis.Domain.Accounts;
 using Baksis.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,7 @@ public sealed class RegisterTests(BaksisApiFactory factory) : IDisposable
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var profile = await response.ReadAsync<UserProfile>();
-        Assert.Equal(new UserProfile(profile.Id, email, "Ana"), profile);
+        Assert.Equal(new UserProfile(profile.Id, email, "Ana", UserRole.User), profile);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var user = await scope.ServiceProvider.GetRequiredService<BaksisDbContext>()

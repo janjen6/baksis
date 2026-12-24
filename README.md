@@ -2,7 +2,7 @@
 
 A mobile app for giving and receiving tips by QR code, without cash. A guest scans a code, picks an amount and pays. The first market is Austria, in EUR.
 
-**Status:** v0.2 in progress. The backend has registration, sign-in and sessions. Roles, the mobile app and payments come next.
+**Status:** v0.2, accounts. The backend has registration, email confirmation, sign-in, password reset and an admin role. The mobile app comes next, then payments.
 
 ## Stack
 
@@ -10,6 +10,7 @@ A mobile app for giving and receiving tips by QR code, without cash. A guest sca
 | --- | --- |
 | Backend | ASP.NET Core (.NET 10), EF Core |
 | Accounts | ASP.NET Core Identity, JWT access tokens, rotating refresh tokens |
+| Email | MailKit, with Mailpit as the local inbox |
 | Data | PostgreSQL 18, Redis 8 |
 | Tests | xUnit, Testcontainers |
 | CI | GitHub Actions |
@@ -25,7 +26,7 @@ Dependencies point inwards, so business rules don't know about the database or H
 | --- | --- | --- |
 | `Baksis.Domain` | Entities and business rules | nothing |
 | `Baksis.Application` | Use cases and interfaces | Domain |
-| `Baksis.Infrastructure` | EF Core, PostgreSQL, Redis, Identity | Application |
+| `Baksis.Infrastructure` | EF Core, PostgreSQL, Redis, Identity, email | Application |
 | `Baksis.Api` | HTTP endpoints, JWT and startup | Infrastructure |
 
 ## Run it locally
@@ -48,24 +49,44 @@ The signing key is a secret, so it stays on your computer and never goes into Gi
 | http://localhost:5117/scalar | API documentation |
 | http://localhost:5117/health/live | Whether the process responds |
 | http://localhost:5117/health/ready | Whether PostgreSQL and Redis respond too |
+| http://localhost:8025 | Every email that the API sent. Nothing leaves your computer |
 
 ## Accounts API
 
 | Method | Path | Who | What it does |
 | --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | anyone | Creates an account |
+| POST | `/api/v1/auth/register` | anyone | Creates an account and emails a code |
+| POST | `/api/v1/auth/confirm-email` | anyone with a code | Confirms the email. Sign-in works only after this |
+| POST | `/api/v1/auth/resend-confirmation` | anyone | Emails a new code, at most once a minute |
+| POST | `/api/v1/auth/forgot-password` | anyone | Emails a code for a new password, at most once a minute |
+| POST | `/api/v1/auth/reset-password` | anyone with a code | Sets a new password and ends all sessions |
 | POST | `/api/v1/auth/login` | anyone | Returns an access token (15 minutes) and a refresh token (30 days) |
 | POST | `/api/v1/auth/refresh` | anyone with a refresh token | Returns a new pair. The old refresh token stops working |
 | POST | `/api/v1/auth/logout` | signed-in user | Ends the session of the given refresh token |
 | GET | `/api/v1/users/me` | signed-in user | Returns your profile |
+| GET | `/api/v1/admin/users` | admin | Lists accounts, with `page` and `pageSize` |
 
 If a refresh token is used twice, its whole session ends, because a stolen copy may be in use.
 
+The API cannot make the first admin. Register an account, then run this from the `backend` folder:
+
+```shell
+dotnet run --no-build --project src/Baksis.Api -- make-admin ana@example.com
+```
+
+The new role applies at the next sign-in or refresh.
+
 ## Run the tests
 
-Docker must be running, because the integration tests start their own PostgreSQL and Redis.
+Docker must be running, because the integration tests start their own PostgreSQL, Redis and Mailpit.
 
 ```shell
 cd backend
 dotnet test
+```
+
+To run only one class while you work on it:
+
+```shell
+dotnet test --project tests/Baksis.IntegrationTests --filter-class "*ResetPasswordTests"
 ```
