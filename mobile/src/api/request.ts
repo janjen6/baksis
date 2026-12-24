@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n';
+
 import { ApiError, NetworkError } from './api-error';
 import { getApiUrl } from './config';
 
@@ -13,7 +15,11 @@ export type RequestOptions = {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, accessToken } = options;
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    // The API answers, and writes emails, in this language.
+    'Accept-Language': i18n.language,
+  };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
@@ -62,7 +68,7 @@ function toApiError(status: number, text: string): ApiError {
     }
   }
 
-  const fallback = problem.errors ? 'Check the marked fields.' : 'Something went wrong. Try again.';
+  const fallback = i18n.t(problem.errors ? 'checkFields' : 'somethingWrong');
   return new ApiError(status, problem.detail ?? fallback, fieldErrors);
 }
 

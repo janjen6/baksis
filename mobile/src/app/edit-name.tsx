@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/button';
 import { Message } from '@/components/message';
@@ -9,6 +10,7 @@ import { useSubmit } from '@/components/use-submit';
 import { useChangeName, useProfile } from '@/session/use-profile';
 
 export default function EditNameScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const profile = useProfile();
   const changeName = useChangeName();
@@ -25,15 +27,15 @@ export default function EditNameScreen() {
     <Screen>
       <Message text={message} tone="error" />
       <TextField
-        label="Display name"
-        hint="People see this name when they tip you."
+        label={t('displayName')}
+        hint={t('displayNameHint')}
         value={name}
         onChangeText={setTypedName}
         error={fieldErrors.displayName}
         autoComplete="name"
         onSubmitEditing={submit}
       />
-      <Button title="Save name" onPress={submit} busy={busy} />
+      <Button title={t('saveName')} onPress={submit} busy={busy} />
     </Screen>
   );
 }

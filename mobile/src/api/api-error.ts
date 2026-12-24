@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n';
+
 /** The API answered, but with an error. `status` is the HTTP status code. */
 export class ApiError extends Error {
   constructor(
@@ -13,15 +15,13 @@ export class ApiError extends Error {
 
 /** There was no answer: no network, a wrong address, or the server is down. */
 export class NetworkError extends Error {
-  constructor() {
-    super('Could not reach the server. Check your connection and try again.');
-    this.name = 'NetworkError';
-  }
+  override name = 'NetworkError';
 }
 
 /** The text to show to the user. Unexpected errors get a general text, because their details do not help. */
 export function toUserMessage(error: unknown): string {
-  return error instanceof ApiError || error instanceof NetworkError
-    ? error.message
-    : 'Something went wrong. Try again.';
+  if (error instanceof ApiError) {
+    return error.message;
+  }
+  return i18n.t(error instanceof NetworkError ? 'noConnection' : 'somethingWrong');
 }

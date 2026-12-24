@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { register } from '@/api/accounts';
 import { Button } from '@/components/button';
@@ -9,6 +10,7 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 
 export default function RegisterScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -25,15 +27,15 @@ export default function RegisterScreen() {
     <Screen>
       <Message text={message} tone="error" />
       <TextField
-        label="Display name"
-        hint="People see this name when they tip you."
+        label={t('displayName')}
+        hint={t('displayNameHint')}
         value={displayName}
         onChangeText={setDisplayName}
         error={fieldErrors.displayName}
         autoComplete="name"
       />
       <TextField
-        label="Email"
+        label={t('email')}
         value={email}
         onChangeText={setEmail}
         error={fieldErrors.email}
@@ -42,8 +44,8 @@ export default function RegisterScreen() {
         keyboardType="email-address"
       />
       <TextField
-        label="Password"
-        hint="At least 10 characters."
+        label={t('password')}
+        hint={t('passwordHint')}
         value={password}
         onChangeText={setPassword}
         error={fieldErrors.password}
@@ -51,7 +53,7 @@ export default function RegisterScreen() {
         secureTextEntry
         onSubmitEditing={submit}
       />
-      <Button title="Create account" onPress={submit} busy={busy} />
+      <Button title={t('createAccount')} onPress={submit} busy={busy} />
     </Screen>
   );
 }
