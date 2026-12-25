@@ -2,7 +2,7 @@
 
 A mobile app for giving and receiving tips by QR code, without cash. A guest scans a code, picks an amount and pays. The first market is Austria, in EUR.
 
-**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in, reset your password, change your name and delete your account, in English or German. Payments come later.
+**Status:** v0.4 in progress. You can register, sign in, manage your account and show your personal QR code, in English or German. Scanning and payments come later.
 
 ## Stack
 

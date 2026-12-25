@@ -35,7 +35,10 @@ export const de: Texts = {
   greetingWithName: 'Hallo, {{name}}',
   scanQr: 'QR scannen',
   myQr: 'Mein QR',
-  qrLater: 'QR-Codes kommen mit den nächsten Versionen der App.',
+  scanLater: 'Das Scannen kommt mit der nächsten Version der App.',
+  myQrPicture: 'Dein persönlicher QR-Code',
+  myQrHint: 'Lass ihn von der Person scannen, die dir Trinkgeld geben möchte. Er bleibt immer gleich.',
+  loadingQr: 'QR-Code wird geladen',
   recentTips: 'Letzte Trinkgelder',
   noTips: 'Noch keine Trinkgelder. Hier siehst du, was du gibst und bekommst.',
 

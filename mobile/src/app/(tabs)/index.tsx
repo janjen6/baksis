@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { spacing } from '@/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const profile = useProfile();
   return (
     <Screen edges={['left', 'right']}>
@@ -17,9 +19,9 @@ export default function HomeScreen() {
       </AppText>
 
       <Button title={t('scanQr')} disabled onPress={() => {}} />
-      <Button title={t('myQr')} variant="secondary" disabled onPress={() => {}} />
+      <Button title={t('myQr')} variant="secondary" onPress={() => router.push('/my-qr')} />
       <AppText variant="caption" color="textMuted">
-        {t('qrLater')}
+        {t('scanLater')}
       </AppText>
 
       <View style={styles.section}>
