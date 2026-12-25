@@ -1,4 +1,5 @@
 using Baksis.Domain.Accounts;
+using Baksis.Domain.Receivers;
 using Baksis.Domain.TipCodes;
 using Baksis.Infrastructure.Accounts;
 using Microsoft.AspNetCore.Identity;
@@ -13,6 +14,8 @@ public sealed class BaksisDbContext(DbContextOptions<BaksisDbContext> options)
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<TipCode> TipCodes => Set<TipCode>();
+
+    public DbSet<ReceiverAccount> ReceiverAccounts => Set<ReceiverAccount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

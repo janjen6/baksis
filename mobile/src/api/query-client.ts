@@ -1,4 +1,5 @@
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
 
 import { ApiError } from './api-error';
 
@@ -12,3 +13,8 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// A browser reports by itself that the user came back. A phone has to be told, and then old answers are refreshed.
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+}

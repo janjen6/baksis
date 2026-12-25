@@ -1,10 +1,12 @@
 using Baksis.Application.Accounts;
 using Baksis.Application.Email;
+using Baksis.Application.Receivers;
 using Baksis.Application.TipCodes;
 using Baksis.Infrastructure.Accounts;
 using Baksis.Infrastructure.Email;
 using Baksis.Infrastructure.Health;
 using Baksis.Infrastructure.Persistence;
+using Baksis.Infrastructure.Receivers;
 using Baksis.Infrastructure.TipCodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -48,6 +50,10 @@ public static class DependencyInjection
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<ITipCodeStore, TipCodeStore>();
+        services.AddScoped<IReceiverAccountStore, ReceiverAccountStore>();
+
+        services.AddOptions<StripeOptions>().BindConfiguration(StripeOptions.SectionName);
+        services.AddSingleton<IReceiverGateway, StripeReceiverGateway>();
 
         services.AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.SectionName)

@@ -50,6 +50,7 @@ export default function RootLayout() {
           <Stack.Protected guard={status === 'signedIn'} redirectTo="welcome">
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="my-qr" options={{ title: t('myQr') }} />
+            <Stack.Screen name="receive-tips" options={{ title: t('receiveTips') }} />
             <Stack.Screen name="edit-name" options={{ title: t('editName') }} />
             <Stack.Screen name="delete-account" options={{ title: t('deleteAccount') }} />
           </Stack.Protected>

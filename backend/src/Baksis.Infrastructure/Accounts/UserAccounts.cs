@@ -5,7 +5,6 @@ using Baksis.Domain.TipCodes;
 using Baksis.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Baksis.Infrastructure.Accounts;
 
@@ -32,8 +31,7 @@ internal sealed class UserAccounts(
         {
             result = await userManager.CreateAsync(user, password);
         }
-        catch (DbUpdateException exception)
-            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException exception) when (exception.IsUniqueViolation())
         {
             // Two requests with the same email passed Identity's check together. The unique index stopped the second.
             return null;
@@ -131,7 +129,7 @@ internal sealed class UserAccounts(
             .Where(tipCode => tipCode.OwnerType == TipCodeOwnerType.User && tipCode.OwnerId == userId)
             .ToListAsync());
 
-        // The database deletes the refresh tokens together with the account.
+        // The database deletes the refresh tokens and the link to Stripe together with the account.
         (await userManager.DeleteAsync(user)).EnsureSucceeded();
         return true;
     }
