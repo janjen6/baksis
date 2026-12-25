@@ -66,4 +66,7 @@
   <data name="This link has expired. Go back to the Bakšiš app and try again." xml:space="preserve">
     <value>Dieser Link ist abgelaufen. Geh zurück zur Bakšiš-App und versuche es erneut.</value>
   </data>
+  <data name="This QR code is not valid." xml:space="preserve">
+    <value>Dieser QR-Code ist nicht gültig.</value>
+  </data>
 </root>

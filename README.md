@@ -104,6 +104,7 @@ The app finds the API on the computer that serves it. To use another address, se
 | PATCH | `/api/v1/users/me` | signed-in user | Changes your display name |
 | POST | `/api/v1/users/me/delete` | signed-in user | Deletes your account for good. Needs the password |
 | GET | `/api/v1/users/me/qr` | signed-in user | Returns the link for your personal QR. It never changes |
+| GET | `/api/v1/tip-codes/{code}` | anyone with a QR | Returns the name behind a QR and whether that person can receive tips |
 | GET | `/api/v1/receiver` | signed-in user | Tells whether you can receive tips: `NotStarted`, `Pending` or `Active` |
 | POST | `/api/v1/receiver/onboarding` | signed-in user | Returns the address of Stripe's form for identity and bank details |
 | POST | `/api/v1/webhooks/stripe-accounts` | Stripe, checked by signature | Reports that Stripe allowed or stopped an account |
