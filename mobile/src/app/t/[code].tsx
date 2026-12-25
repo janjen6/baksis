@@ -14,7 +14,7 @@ import { Screen } from '@/components/screen';
 export default function RecipientScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { code } = useLocalSearchParams<'/t/[code]'>();
+  const { code } = useLocalSearchParams<{ code: string }>();
   const recipient = useQuery({ queryKey: ['recipient', code], queryFn: () => findRecipient(code) });
 
   if (recipient.isError) {
