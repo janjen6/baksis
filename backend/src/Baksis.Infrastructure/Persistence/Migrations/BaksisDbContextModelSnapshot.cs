@@ -60,6 +60,30 @@ namespace Baksis.Infrastructure.Persistence.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("Baksis.Domain.Receivers.ReceiverAccount", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("CanReceiveTips")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("StripeAccountId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("StripeAccountId")
+                        .IsUnique();
+
+                    b.ToTable("ReceiverAccounts");
+                });
+
             modelBuilder.Entity("Baksis.Domain.TipCodes.TipCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -246,6 +270,15 @@ namespace Baksis.Infrastructure.Persistence.Migrations
                     b.HasOne("Baksis.Infrastructure.Accounts.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Baksis.Domain.Receivers.ReceiverAccount", b =>
+                {
+                    b.HasOne("Baksis.Infrastructure.Accounts.User", null)
+                        .WithOne()
+                        .HasForeignKey("Baksis.Domain.Receivers.ReceiverAccount", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

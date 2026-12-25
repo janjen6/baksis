@@ -9,7 +9,7 @@ using Testcontainers.Redis;
 
 namespace Baksis.IntegrationTests;
 
-/// <summary>Runs the real API against PostgreSQL, Redis and a test inbox in containers, with all migrations applied.</summary>
+/// <summary>Runs the real API against PostgreSQL, Redis and a test inbox in containers, and a fake Stripe, with all migrations applied.</summary>
 public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string JwtSigningKey = "integration-tests-signing-key-0123456789";
@@ -19,9 +19,11 @@ public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLif
 
     public TestInbox Inbox { get; } = new();
 
+    public FakeStripe Stripe { get; } = new();
+
     public async ValueTask InitializeAsync()
     {
-        await Task.WhenAll(_postgres.StartAsync(), _redis.StartAsync(), Inbox.StartAsync());
+        await Task.WhenAll(_postgres.StartAsync(), _redis.StartAsync(), Inbox.StartAsync(), Stripe.StartAsync());
 
         await using var scope = Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<BaksisDbContext>().Database.MigrateAsync();
@@ -33,6 +35,7 @@ public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLif
         await _postgres.DisposeAsync();
         await _redis.DisposeAsync();
         await Inbox.DisposeAsync();
+        await Stripe.DisposeAsync();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -42,5 +45,8 @@ public sealed class BaksisApiFactory : WebApplicationFactory<Program>, IAsyncLif
         builder.UseSetting("Email:Host", Inbox.Host);
         builder.UseSetting("Email:Port", Inbox.SmtpPort.ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("Jwt:SigningKey", JwtSigningKey);
+        builder.UseSetting("Stripe:ApiBase", Stripe.Address);
+        builder.UseSetting("Stripe:SecretKey", "sk_test_fake");
+        builder.UseSetting("Stripe:WebhookSecret", FakeStripe.WebhookSecret);
     }
 }

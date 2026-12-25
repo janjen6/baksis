@@ -60,4 +60,10 @@
   <data name="It works for 30 minutes. If you did not ask for it, ignore this email and do not share the code." xml:space="preserve">
     <value>Er gilt 30 Minuten. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail und gib den Code nicht weiter.</value>
   </data>
+  <data name="You can close this page and go back to the Bakšiš app." xml:space="preserve">
+    <value>Du kannst diese Seite schließen und zur Bakšiš-App zurückkehren.</value>
+  </data>
+  <data name="This link has expired. Go back to the Bakšiš app and try again." xml:space="preserve">
+    <value>Dieser Link ist abgelaufen. Geh zurück zur Bakšiš-App und versuche es erneut.</value>
+  </data>
 </root>

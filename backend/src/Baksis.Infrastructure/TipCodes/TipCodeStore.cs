@@ -2,7 +2,6 @@ using Baksis.Application.TipCodes;
 using Baksis.Domain.TipCodes;
 using Baksis.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Baksis.Infrastructure.TipCodes;
 
@@ -20,8 +19,7 @@ internal sealed class TipCodeStore(BaksisDbContext dbContext) : ITipCodeStore
             await dbContext.SaveChangesAsync();
             return true;
         }
-        catch (DbUpdateException exception)
-            when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException exception) when (exception.IsUniqueViolation())
         {
             // Forget the rejected code. Otherwise the next save would send it again.
             entry.State = EntityState.Detached;

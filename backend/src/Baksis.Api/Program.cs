@@ -2,9 +2,11 @@ using System.Text.Json.Serialization;
 using Baksis.Api.Accounts;
 using Baksis.Api.Admin;
 using Baksis.Api.Authentication;
+using Baksis.Api.Receivers;
 using Baksis.Api.TipCodes;
 using Baksis.Api.Validation;
 using Baksis.Application;
+using Baksis.Application.Receivers;
 using Baksis.Infrastructure;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -46,9 +48,13 @@ app.UseTranslatedFieldNames();
 app.UseExceptionHandler(new ExceptionHandlerOptions
 {
     // A body that is not valid JSON is the caller's mistake, so it is not a 500.
-    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
-        ? badRequest.StatusCode
-        : StatusCodes.Status500InternalServerError,
+    // When Stripe is the problem, 503 tells the app that trying again later can help.
+    StatusCodeSelector = exception => exception switch
+    {
+        BadHttpRequestException badRequest => badRequest.StatusCode,
+        PaymentProviderException => StatusCodes.Status503ServiceUnavailable,
+        _ => StatusCodes.Status500InternalServerError,
+    },
 });
 app.UseStatusCodePages();
 
@@ -76,6 +82,7 @@ var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapAuthEndpoints();
 api.MapUserEndpoints();
 api.MapTipCodeEndpoints();
+api.MapReceiverEndpoints();
 api.MapAdminEndpoints();
 
 app.Run();
