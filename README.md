@@ -38,6 +38,7 @@ docker compose -f deploy/docker-compose.yml up -d --wait
 cd backend
 dotnet user-secrets set "Jwt:SigningKey" "<any random text of at least 32 characters>" --project src/Baksis.Api
 dotnet tool restore
+dotnet build
 dotnet ef database update --project src/Baksis.Infrastructure --startup-project src/Baksis.Api
 dotnet run --project src/Baksis.Api
 ```
