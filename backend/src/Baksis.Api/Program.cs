@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Baksis.Api.Accounts;
 using Baksis.Api.Admin;
 using Baksis.Api.Authentication;
+using Baksis.Api.TipCodes;
 using Baksis.Api.Validation;
 using Baksis.Application;
 using Baksis.Infrastructure;
@@ -26,6 +27,10 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
 
 builder.Services.AddLocalization();
 builder.Services.AddJwtAuthentication();
+builder.Services.AddOptions<TipLinkOptions>()
+    .BindConfiguration(TipLinkOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
@@ -70,6 +75,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapAuthEndpoints();
 api.MapUserEndpoints();
+api.MapTipCodeEndpoints();
 api.MapAdminEndpoints();
 
 app.Run();

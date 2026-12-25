@@ -91,7 +91,10 @@ The app finds the API on the computer that serves it. To use another address, se
 | GET | `/api/v1/users/me` | signed-in user | Returns your profile |
 | PATCH | `/api/v1/users/me` | signed-in user | Changes your display name |
 | POST | `/api/v1/users/me/delete` | signed-in user | Deletes your account for good. Needs the password |
+| GET | `/api/v1/users/me/qr` | signed-in user | Returns the link for your personal QR. It never changes |
 | GET | `/api/v1/admin/users` | admin | Lists accounts, with `page` and `pageSize` |
+
+The personal QR holds a link such as `baksis://t/k7Qm2xPa`, which only the app opens. The setting `TipLinks:BaseUrl` changes its start. Set it to an `https` address only on a domain that the project owns, because a phone camera opens that address too.
 
 Error messages and emails are in German when the request has the header `Accept-Language: de`, and in English otherwise. The translations are in `backend/src/Baksis.Application/Texts.de.resx`.
 

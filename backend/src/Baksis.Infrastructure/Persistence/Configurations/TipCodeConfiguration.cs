@@ -14,6 +14,10 @@ internal sealed class TipCodeConfiguration : IEntityTypeConfiguration<TipCode>
 
         // The database, not the application, guarantees that a code is never issued twice.
         builder.HasIndex(tipCode => tipCode.Code).IsUnique();
-        builder.HasIndex(tipCode => new { tipCode.OwnerType, tipCode.OwnerId });
+
+        // Only active codes count, so an owner can get a new code after the old one is deactivated.
+        builder.HasIndex(tipCode => new { tipCode.OwnerType, tipCode.OwnerId })
+            .IsUnique()
+            .HasFilter("\"IsActive\"");
     }
 }
