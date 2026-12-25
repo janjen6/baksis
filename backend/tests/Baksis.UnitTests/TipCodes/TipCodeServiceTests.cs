@@ -53,6 +53,8 @@ public class TipCodeServiceTests
         public Task<TipCode?> FindActiveAsync(TipCodeOwnerType ownerType, Guid ownerId) =>
             Task.FromResult(Codes.SingleOrDefault(code => code.OwnerId == ownerId));
 
+        public Task<TipCode?> FindActiveByCodeAsync(string code) => throw new NotSupportedException();
+
         public Task<bool> TryAddAsync(TipCode tipCode)
         {
             BeforeAdd?.Invoke();

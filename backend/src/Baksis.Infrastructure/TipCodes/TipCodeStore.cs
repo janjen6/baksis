@@ -11,6 +11,9 @@ internal sealed class TipCodeStore(BaksisDbContext dbContext) : ITipCodeStore
         dbContext.TipCodes.SingleOrDefaultAsync(tipCode =>
             tipCode.OwnerType == ownerType && tipCode.OwnerId == ownerId && tipCode.IsActive);
 
+    public Task<TipCode?> FindActiveByCodeAsync(string code) =>
+        dbContext.TipCodes.SingleOrDefaultAsync(tipCode => tipCode.Code == code && tipCode.IsActive);
+
     public async Task<bool> TryAddAsync(TipCode tipCode)
     {
         var entry = dbContext.TipCodes.Add(tipCode);

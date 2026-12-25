@@ -18,11 +18,8 @@ export default function HomeScreen() {
         {profile.data ? t('greetingWithName', { name: profile.data.displayName }) : t('greeting')}
       </AppText>
 
-      <Button title={t('scanQr')} disabled onPress={() => {}} />
+      <Button title={t('scanQr')} onPress={() => router.push('/scan')} />
       <Button title={t('myQr')} variant="secondary" onPress={() => router.push('/my-qr')} />
-      <AppText variant="caption" color="textMuted">
-        {t('scanLater')}
-      </AppText>
 
       <View style={styles.section}>
         <AppText variant="heading" role="heading">
