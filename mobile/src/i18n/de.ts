@@ -42,6 +42,16 @@ export const de: Texts = {
   recentTips: 'Letzte Trinkgelder',
   noTips: 'Noch keine Trinkgelder. Hier siehst du, was du gibst und bekommst.',
 
+  receiveTips: 'Trinkgeld empfangen',
+  receivingIntro: 'Um Trinkgeld zu empfangen, eröffnest du ein kostenloses Konto bei Stripe. Stripe zahlt das Geld auf dein Bankkonto aus. Du brauchst einen Ausweis und deine IBAN.',
+  receivingPrivacy: 'Diese Daten gibst du auf der Website von Stripe ein. Bakšiš sieht sie nie.',
+  continueWithStripe: 'Weiter mit Stripe',
+  receivingPending: 'Stripe braucht noch Angaben von dir oder prüft sie gerade. Bis dahin kannst du kein Trinkgeld empfangen.',
+  checkAgain: 'Erneut prüfen',
+  receivingActive: 'Du kannst Trinkgeld empfangen.',
+  loadingReceiver: 'Es wird geprüft, ob du Trinkgeld empfangen kannst',
+  qrNotActive: 'Mit diesem QR kannst du noch kein Trinkgeld empfangen.',
+
   language: 'Sprache',
   loadingProfile: 'Profil wird geladen',
   tryAgain: 'Erneut versuchen',

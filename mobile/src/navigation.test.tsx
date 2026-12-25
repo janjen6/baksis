@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
+import * as WebBrowser from 'expo-web-browser';
 import jsQR from 'jsqr';
 import type { TestInstance } from 'test-renderer';
 
@@ -8,6 +9,11 @@ jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(),
   setItemAsync: jest.fn(async () => {}),
   deleteItemAsync: jest.fn(async () => {}),
+}));
+
+jest.mock('expo-web-browser', () => ({
+  openBrowserAsync: jest.fn(),
+  WebBrowserResultType: { CANCEL: 'cancel' },
 }));
 
 const answers: Record<string, [status: number, body: unknown]> = {
@@ -18,6 +24,8 @@ const answers: Record<string, [status: number, body: unknown]> = {
   '/auth/logout': [204, null],
   '/users/me': [200, { id: '1', email: 'ana@example.com', displayName: 'Ana', role: 'User' }],
   '/users/me/qr': [200, { link: 'baksis://t/k7Qm2xPa' }],
+  '/receiver': [200, { status: 'NotStarted' }],
+  '/receiver/onboarding': [200, { url: 'https://connect.stripe.test/form' }],
 };
 
 beforeEach(() => {
@@ -94,4 +102,19 @@ test('the personal QR can be read by a scanner, and its code is nowhere on the s
   const picture = await screen.findByRole('img', { name: 'Your personal QR code' });
   expect(scan(picture)).toBe('baksis://t/k7Qm2xPa');
   expect(screen.queryByText(/k7Qm2xPa/)).toBeNull();
+});
+
+test('the QR screen leads to the Stripe form, and the app checks the result when the user comes back', async () => {
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue('r1');
+  jest.mocked(WebBrowser.openBrowserAsync).mockImplementation(async () => {
+    answers['/receiver'] = [200, { status: 'Active' }];
+    return { type: WebBrowser.WebBrowserResultType.CANCEL };
+  });
+
+  await renderRouter('./src/app', { initialUrl: '/my-qr' });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Receive tips' }));
+  await fireEvent.press(await screen.findByRole('button', { name: 'Continue with Stripe' }));
+
+  expect(await screen.findByText('You can receive tips.')).toBeOnTheScreen();
+  expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://connect.stripe.test/form');
 });

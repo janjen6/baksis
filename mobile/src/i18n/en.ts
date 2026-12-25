@@ -42,6 +42,16 @@ export const en = {
   recentTips: 'Recent tips',
   noTips: 'No tips yet. The ones you give and receive will show here.',
 
+  receiveTips: 'Receive tips',
+  receivingIntro: 'To receive tips, open a free account with Stripe, which pays the money out to your bank account. You need an ID and your IBAN.',
+  receivingPrivacy: 'You enter these details on the Stripe website. Bakšiš never sees them.',
+  continueWithStripe: 'Continue with Stripe',
+  receivingPending: 'Stripe needs more details from you, or is still checking them. Until then you cannot receive tips.',
+  checkAgain: 'Check again',
+  receivingActive: 'You can receive tips.',
+  loadingReceiver: 'Checking if you can receive tips',
+  qrNotActive: 'You cannot receive tips with this QR yet.',
+
   language: 'Language',
   loadingProfile: 'Loading your profile',
   tryAgain: 'Try again',

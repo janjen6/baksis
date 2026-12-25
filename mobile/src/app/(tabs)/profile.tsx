@@ -39,6 +39,7 @@ export default function ProfileScreen() {
       ) : (
         <ActivityIndicator aria-label={t('loadingProfile')} />
       )}
+      <Button title={t('receiveTips')} variant="secondary" onPress={() => router.push('/receive-tips')} />
       <LanguagePicker />
       <Button title={t('signOut')} variant="secondary" onPress={signOut} busy={isSigningOut} />
       <Button
