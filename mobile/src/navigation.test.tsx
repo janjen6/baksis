@@ -1,6 +1,8 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
+import jsQR from 'jsqr';
+import type { TestInstance } from 'test-renderer';
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: jest.fn(),
@@ -15,6 +17,7 @@ const answers: Record<string, [status: number, body: unknown]> = {
   '/auth/refresh': [200, { accessToken: 'a', accessTokenExpiresAt: '', refreshToken: 'r2' }],
   '/auth/logout': [204, null],
   '/users/me': [200, { id: '1', email: 'ana@example.com', displayName: 'Ana', role: 'User' }],
+  '/users/me/qr': [200, { link: 'baksis://t/k7Qm2xPa' }],
 };
 
 beforeEach(() => {
@@ -63,4 +66,32 @@ test('after a wrong password and a reset, the sign-in screen is clean and says t
   expect(await screen.findByText('Your password is changed. Sign in with the new one.')).toBeOnTheScreen();
   expect(screen.queryByText('Wrong email or password.')).toBeNull();
   expect(screen.getByLabelText('Password')).toHaveDisplayValue('');
+});
+
+/** Paints the drawn squares on a white picture and reads it with a real decoder, as a phone would. */
+function scan(picture: TestInstance) {
+  const scale = 4;
+  const [svg] = picture.queryAll((element) => element.type === 'RNSVGSvgView');
+  const [path] = picture.queryAll((element) => element.type === 'RNSVGPath');
+  const side = Number(svg!.props.vbWidth) * scale;
+  const pixels = new Uint8ClampedArray(side * side * 4).fill(255);
+  for (const [, x, y] of String(path!.props.d).matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
+    for (let i = 0; i < scale * scale; i++) {
+      const row = Number(y) * scale + Math.floor(i / scale);
+      const column = Number(x) * scale + (i % scale);
+      pixels.fill(0, (row * side + column) * 4, (row * side + column) * 4 + 3);
+    }
+  }
+  return jsQR(pixels, side, side)?.data;
+}
+
+test('the personal QR can be read by a scanner, and its code is nowhere on the screen as text', async () => {
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue('r1');
+
+  await renderRouter('./src/app', { initialUrl: '/' });
+  await fireEvent.press(await screen.findByRole('button', { name: 'My QR' }));
+
+  const picture = await screen.findByRole('img', { name: 'Your personal QR code' });
+  expect(scan(picture)).toBe('baksis://t/k7Qm2xPa');
+  expect(screen.queryByText(/k7Qm2xPa/)).toBeNull();
 });

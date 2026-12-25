@@ -1,6 +1,8 @@
 using Baksis.Application;
 using Baksis.Application.Accounts;
 using Baksis.Domain.Accounts;
+using Baksis.Domain.TipCodes;
+using Baksis.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -10,6 +12,7 @@ namespace Baksis.Infrastructure.Accounts;
 internal sealed class UserAccounts(
     UserManager<User> userManager,
     EmailCodeTokenProvider emailCodes,
+    BaksisDbContext dbContext,
     TimeProvider timeProvider) : IUserAccounts
 {
     public async Task<UserProfile?> CreateAsync(string email, string password, string displayName)
@@ -121,6 +124,12 @@ internal sealed class UserAccounts(
         {
             return false;
         }
+
+        // A tip code can belong to a user or a venue, so it has no foreign key that would delete it with the account.
+        // Identity uses the same DbContext, so its save below deletes the codes and the account in one transaction.
+        dbContext.TipCodes.RemoveRange(await dbContext.TipCodes
+            .Where(tipCode => tipCode.OwnerType == TipCodeOwnerType.User && tipCode.OwnerId == userId)
+            .ToListAsync());
 
         // The database deletes the refresh tokens together with the account.
         (await userManager.DeleteAsync(user)).EnsureSucceeded();

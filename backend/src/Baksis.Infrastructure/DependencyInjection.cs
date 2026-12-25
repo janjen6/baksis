@@ -1,9 +1,11 @@
 using Baksis.Application.Accounts;
 using Baksis.Application.Email;
+using Baksis.Application.TipCodes;
 using Baksis.Infrastructure.Accounts;
 using Baksis.Infrastructure.Email;
 using Baksis.Infrastructure.Health;
 using Baksis.Infrastructure.Persistence;
+using Baksis.Infrastructure.TipCodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -45,6 +47,7 @@ public static class DependencyInjection
             .AddTokenProvider<EmailCodeTokenProvider>(EmailCodeTokenProvider.Name);
         services.AddScoped<IUserAccounts, UserAccounts>();
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddScoped<ITipCodeStore, TipCodeStore>();
 
         services.AddOptions<EmailOptions>()
             .BindConfiguration(EmailOptions.SectionName)

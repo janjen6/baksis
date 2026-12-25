@@ -27,7 +27,7 @@ public interface IUserAccounts
     /// <returns>The changed account, or null when it no longer exists.</returns>
     Task<UserProfile?> ChangeDisplayNameAsync(Guid userId, string displayName);
 
-    /// <summary>Deletes the account for good, together with its sessions.</summary>
+    /// <summary>Deletes the account for good, together with its sessions and tip codes.</summary>
     /// <returns>False when the password is wrong, the account is locked or it no longer exists.</returns>
     Task<bool> DeleteAsync(Guid userId, string password);
 

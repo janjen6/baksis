@@ -35,7 +35,10 @@ export const en = {
   greetingWithName: 'Hi, {{name}}',
   scanQr: 'Scan QR',
   myQr: 'My QR',
-  qrLater: 'QR codes come with the next versions of the app.',
+  scanLater: 'Scanning comes with the next version of the app.',
+  myQrPicture: 'Your personal QR code',
+  myQrHint: 'Let the person who wants to tip you scan this. It always stays the same.',
+  loadingQr: 'Loading your QR code',
   recentTips: 'Recent tips',
   noTips: 'No tips yet. The ones you give and receive will show here.',
 

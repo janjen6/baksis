@@ -10,6 +10,7 @@ public static class DependencyInjection
         services
             .AddSingleton(TimeProvider.System)
             .AddSingleton<ITipCodeGenerator, TipCodeGenerator>()
+            .AddScoped<TipCodeService>()
             .AddScoped<AccountService>()
             .AddScoped<SessionService>();
 }

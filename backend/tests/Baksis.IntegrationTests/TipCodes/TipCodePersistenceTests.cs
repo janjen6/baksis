@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace Baksis.IntegrationTests;
+namespace Baksis.IntegrationTests.TipCodes;
 
 public class TipCodePersistenceTests(BaksisApiFactory factory)
 {
@@ -32,6 +32,25 @@ public class TipCodePersistenceTests(BaksisApiFactory factory)
 
         var postgresException = Assert.IsType<PostgresException>(exception.InnerException);
         Assert.Equal(PostgresErrorCodes.UniqueViolation, postgresException.SqlState);
+    }
+
+    [Fact]
+    public async Task Owner_gets_a_new_code_only_after_the_old_one_is_deactivated()
+    {
+        var ownerId = Guid.NewGuid();
+        await SaveAsync("cccc3333", ownerId);
+        await Assert.ThrowsAsync<DbUpdateException>(() => SaveAsync("dddd4444", ownerId));
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<BaksisDbContext>();
+            var old = await dbContext.TipCodes.SingleAsync(
+                tipCode => tipCode.Code == "cccc3333", TestContext.Current.CancellationToken);
+            old.Deactivate();
+            await dbContext.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        await SaveAsync("dddd4444", ownerId);
     }
 
     private async Task SaveAsync(string code, Guid ownerId)

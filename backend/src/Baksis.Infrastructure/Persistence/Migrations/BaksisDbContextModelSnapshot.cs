@@ -89,7 +89,9 @@ namespace Baksis.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.HasIndex("OwnerType", "OwnerId");
+                    b.HasIndex("OwnerType", "OwnerId")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\"");
 
                     b.ToTable("TipCodes");
                 });
