@@ -1,4 +1,6 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen } from '@testing-library/react-native';
+import { useCameraPermissions } from 'expo-camera';
+import { router } from 'expo-router';
 import { renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
@@ -16,6 +18,11 @@ jest.mock('expo-web-browser', () => ({
   WebBrowserResultType: { CANCEL: 'cancel' },
 }));
 
+jest.mock('expo-camera', () => ({
+  CameraView: jest.requireActual('react-native').View,
+  useCameraPermissions: jest.fn(),
+}));
+
 const answers: Record<string, [status: number, body: unknown]> = {
   '/auth/login': [401, { detail: 'Wrong email or password.' }],
   '/auth/forgot-password': [202, null],
@@ -24,6 +31,7 @@ const answers: Record<string, [status: number, body: unknown]> = {
   '/auth/logout': [204, null],
   '/users/me': [200, { id: '1', email: 'ana@example.com', displayName: 'Ana', role: 'User' }],
   '/users/me/qr': [200, { link: 'baksis://t/k7Qm2xPa' }],
+  '/tip-codes/k7Qm2xPa': [200, { displayName: 'Marko', canReceiveTips: false }],
   '/receiver': [200, { status: 'NotStarted' }],
   '/receiver/onboarding': [200, { url: 'https://connect.stripe.test/form' }],
 };
@@ -117,4 +125,41 @@ test('the QR screen leads to the Stripe form, and the app checks the result when
 
   expect(await screen.findByText('You can receive tips.')).toBeOnTheScreen();
   expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith('https://connect.stripe.test/form');
+});
+
+test('scanning ignores other QR codes and opens the first recipient it reads', async () => {
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue('r1');
+  jest.mocked(useCameraPermissions).mockReturnValue([{ granted: true }, jest.fn(), jest.fn()] as never);
+
+  await renderRouter('./src/app', { initialUrl: '/' });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Scan QR' }));
+  const camera = await screen.findByLabelText('Camera');
+
+  await fireEvent(camera, 'barcodeScanned', { data: 'https://example.com/menu' });
+  expect(await screen.findByText('This is not a Bakšiš QR code.')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/scan');
+
+  const { onBarcodeScanned } = camera.props;
+  await act(() => {
+    onBarcodeScanned({ data: 'baksis://t/k7Qm2xPa' });
+    // The camera still reports what it sees while the next screen opens.
+    onBarcodeScanned({ data: 'baksis://t/AAAAAAAA' });
+  });
+  expect(await screen.findByText('Marko cannot receive tips yet.')).toBeOnTheScreen();
+  expect(screen).toHavePathname('/t/k7Qm2xPa');
+
+  await act(() => router.back());
+  expect(screen).toHavePathname('/');
+});
+
+test('without permission the scanner explains why it needs the camera', async () => {
+  jest.mocked(SecureStore.getItemAsync).mockResolvedValue('r1');
+  const ask = jest.fn();
+  jest.mocked(useCameraPermissions).mockReturnValue([{ granted: false, canAskAgain: true }, ask, jest.fn()] as never);
+
+  await renderRouter('./src/app', { initialUrl: '/scan' });
+  await fireEvent.press(await screen.findByRole('button', { name: 'Allow camera' }));
+
+  expect(ask).toHaveBeenCalled();
+  expect(screen.queryByLabelText('Camera')).toBeNull();
 });
