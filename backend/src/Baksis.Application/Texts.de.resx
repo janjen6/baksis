@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Email" xml:space="preserve">
+    <value>E-Mail</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Neues Passwort</value>
+  </data>
+  <data name="DisplayName" xml:space="preserve">
+    <value>Anzeigename</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="This email is already registered." xml:space="preserve">
+    <value>Diese E-Mail ist bereits registriert.</value>
+  </data>
+  <data name="Wrong email or password." xml:space="preserve">
+    <value>E-Mail oder Passwort ist falsch.</value>
+  </data>
+  <data name="Confirm your email first." xml:space="preserve">
+    <value>Bestätige zuerst deine E-Mail.</value>
+  </data>
+  <data name="Sign in again." xml:space="preserve">
+    <value>Melde dich erneut an.</value>
+  </data>
+  <data name="The code is wrong or has expired." xml:space="preserve">
+    <value>Der Code ist falsch oder abgelaufen.</value>
+  </data>
+  <data name="Wrong password." xml:space="preserve">
+    <value>Falsches Passwort.</value>
+  </data>
+  <data name="Confirm your email for Bakšiš" xml:space="preserve">
+    <value>Bestätige deine E-Mail für Bakšiš</value>
+  </data>
+  <data name="Reset your Bakšiš password" xml:space="preserve">
+    <value>Setze dein Bakšiš-Passwort zurück</value>
+  </data>
+  <data name="Use this code in the Bakšiš app to confirm your email:" xml:space="preserve">
+    <value>Gib diesen Code in der Bakšiš-App ein, um deine E-Mail zu bestätigen:</value>
+  </data>
+  <data name="Use this code in the Bakšiš app to set a new password:" xml:space="preserve">
+    <value>Gib diesen Code in der Bakšiš-App ein, um ein neues Passwort festzulegen:</value>
+  </data>
+  <data name="It works for 30 minutes. If you did not ask for it, ignore this email and do not share the code." xml:space="preserve">
+    <value>Er gilt 30 Minuten. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail und gib den Code nicht weiter.</value>
+  </data>
+</root>

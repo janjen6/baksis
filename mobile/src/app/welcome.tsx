@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -7,6 +8,7 @@ import { Screen } from '@/components/screen';
 import { spacing } from '@/theme';
 
 export default function WelcomeScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   return (
     <Screen edges={['top', 'bottom', 'left', 'right']}>
@@ -16,11 +18,11 @@ export default function WelcomeScreen() {
           Bakšiš
         </AppText>
         <AppText color="textMuted" style={styles.centered}>
-          Tips by QR code, without cash.
+          {t('tagline')}
         </AppText>
       </View>
-      <Button title="Create account" onPress={() => router.push('/register')} />
-      <Button title="Sign in" variant="secondary" onPress={() => router.push('/sign-in')} />
+      <Button title={t('createAccount')} onPress={() => router.push('/register')} />
+      <Button title={t('signIn')} variant="secondary" onPress={() => router.push('/sign-in')} />
     </Screen>
   );
 }

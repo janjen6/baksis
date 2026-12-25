@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n';
+
 import { ApiError, NetworkError } from './api-error';
 import { request } from './request';
 
@@ -52,4 +54,14 @@ test('survives an error that is not JSON', async () => {
 test('reports a missing answer as a network error', async () => {
   fetchMock.mockRejectedValue(new TypeError('Network request failed'));
   expect(await failure()).toBeInstanceOf(NetworkError);
+});
+
+test('asks for answers in the language of the app', async () => {
+  answer(204, '');
+  await i18n.changeLanguage('de');
+
+  await request('/x');
+
+  expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'Accept-Language': 'de' });
+  await i18n.changeLanguage('en');
 });

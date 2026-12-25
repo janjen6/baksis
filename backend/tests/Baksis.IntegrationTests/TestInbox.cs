@@ -35,11 +35,13 @@ public sealed partial class TestInbox : IAsyncDisposable
     public async Task<int> CountAsync(string email) => (await SearchAsync(email)).Count;
 
     /// <summary>Reads the code from the newest email sent to this address.</summary>
-    public async Task<string> ReadCodeAsync(string email)
+    public async Task<string> ReadCodeAsync(string email) =>
+        CodePattern().Match((await ReadNewestAsync(email)).Text).Value;
+
+    public async Task<Message> ReadNewestAsync(string email)
     {
         var newest = (await SearchAsync(email))[0];
-        var message = await GetAsync<Message>($"message/{newest.ID}");
-        return CodePattern().Match(message.Text).Value;
+        return await GetAsync<Message>($"message/{newest.ID}");
     }
 
     [GeneratedRegex("[A-Z0-9]{4}-[A-Z0-9]{4}")]
@@ -57,5 +59,5 @@ public sealed partial class TestInbox : IAsyncDisposable
 
     private sealed record MessageSummary(string ID);
 
-    private sealed record Message(string Text);
+    public sealed record Message(string Subject, string Text);
 }

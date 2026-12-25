@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { resetPassword } from '@/api/accounts';
 import { AppText } from '@/components/app-text';
@@ -10,6 +11,7 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 
 export default function ResetPasswordScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
   const [code, setCode] = useState('');
@@ -22,14 +24,10 @@ export default function ResetPasswordScreen() {
 
   return (
     <Screen>
-      {/* "If", because the API does not say whether the email has an account. */}
-      <AppText>
-        If <AppText style={{ fontWeight: 600 }}>{email}</AppText> has an account, a code is on its way. It works for 30
-        minutes.
-      </AppText>
+      <AppText>{t('resetCodeSent', { email })}</AppText>
       <Message text={message} tone="error" />
       <TextField
-        label="Code"
+        label={t('code')}
         placeholder="ABCD-EFGH"
         value={code}
         onChangeText={setCode}
@@ -39,8 +37,8 @@ export default function ResetPasswordScreen() {
         autoCorrect={false}
       />
       <TextField
-        label="New password"
-        hint="At least 10 characters. You will be signed out on all devices."
+        label={t('newPassword')}
+        hint={t('newPasswordHint')}
         value={newPassword}
         onChangeText={setNewPassword}
         error={fieldErrors.newPassword}
@@ -48,7 +46,7 @@ export default function ResetPasswordScreen() {
         secureTextEntry
         onSubmitEditing={submit}
       />
-      <Button title="Change password" onPress={submit} busy={busy} />
+      <Button title={t('changePassword')} onPress={submit} busy={busy} />
     </Screen>
   );
 }

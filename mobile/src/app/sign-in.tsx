@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '@/api/api-error';
 import { Button } from '@/components/button';
@@ -9,18 +10,16 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 import { session } from '@/session';
 
-const doneTexts: Record<string, string> = {
-  confirmed: 'Your email is confirmed. Sign in to continue.',
-  reset: 'Your password is changed. Sign in with the new one.',
-};
+const doneTexts = { confirmed: 'emailConfirmed', reset: 'passwordChanged' } as const;
 
 export default function SignInScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ email?: string; done?: string }>();
+  const params = useLocalSearchParams<{ email?: string; done?: keyof typeof doneTexts }>();
   const [email, setEmail] = useState(params.email ?? '');
   const [password, setPassword] = useState('');
 
-  const { submit, busy, message, fieldErrors } = useSubmit(async () => {
+  const { submit, clearError, busy, message, fieldErrors } = useSubmit(async () => {
     try {
       // There is no navigation here. The root layout sees the new status and opens the home screen.
       await session.signIn(email.trim(), password);
@@ -33,12 +32,19 @@ export default function SignInScreen() {
     }
   });
 
+  const openForgotPassword = () => {
+    // This screen stays open underneath, and the user comes back to it with a new password.
+    clearError();
+    setPassword('');
+    router.push({ pathname: '/forgot-password', params: { email: email.trim() } });
+  };
+
   return (
     <Screen>
-      <Message text={params.done && !message ? doneTexts[params.done] : undefined} />
+      <Message text={params.done && !message ? t(doneTexts[params.done]) : undefined} />
       <Message text={message} tone="error" />
       <TextField
-        label="Email"
+        label={t('email')}
         value={email}
         onChangeText={setEmail}
         error={fieldErrors.email}
@@ -47,7 +53,7 @@ export default function SignInScreen() {
         keyboardType="email-address"
       />
       <TextField
-        label="Password"
+        label={t('password')}
         value={password}
         onChangeText={setPassword}
         error={fieldErrors.password}
@@ -55,12 +61,12 @@ export default function SignInScreen() {
         secureTextEntry
         onSubmitEditing={submit}
       />
-      <Button title="Sign in" onPress={submit} busy={busy} />
+      <Button title={t('signIn')} onPress={submit} busy={busy} />
       <Button
-        title="Forgot password?"
+        title={t('forgotPasswordLink')}
         variant="text"
         disabled={busy}
-        onPress={() => router.push({ pathname: '/forgot-password', params: { email: email.trim() } })}
+        onPress={openForgotPassword}
       />
     </Screen>
   );

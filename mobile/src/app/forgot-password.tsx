@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { forgotPassword } from '@/api/accounts';
 import { AppText } from '@/components/app-text';
@@ -10,6 +11,7 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 
 export default function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? '');
@@ -21,10 +23,10 @@ export default function ForgotPasswordScreen() {
 
   return (
     <Screen>
-      <AppText>Enter the email of your account. We will send you a code for a new password.</AppText>
+      <AppText>{t('forgotPasswordIntro')}</AppText>
       <Message text={message} tone="error" />
       <TextField
-        label="Email"
+        label={t('email')}
         value={email}
         onChangeText={setEmail}
         error={fieldErrors.email}
@@ -33,7 +35,7 @@ export default function ForgotPasswordScreen() {
         keyboardType="email-address"
         onSubmitEditing={submit}
       />
-      <Button title="Send code" onPress={submit} busy={busy} />
+      <Button title={t('sendCode')} onPress={submit} busy={busy} />
     </Screen>
   );
 }

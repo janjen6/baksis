@@ -1,4 +1,6 @@
+using Baksis.Application;
 using FluentValidation;
+using Microsoft.Extensions.Localization;
 
 namespace Baksis.Api.Validation;
 
@@ -16,6 +18,16 @@ internal sealed class ValidationFilter<TRequest>(IValidator<TRequest> validator)
 
 internal static class ValidationFilterExtensions
 {
+    /// <summary>FluentValidation translates its messages, but it does not know our field names.</summary>
+    public static void UseTranslatedFieldNames(this WebApplication app)
+    {
+        var texts = app.Services.GetRequiredService<IStringLocalizer<Texts>>();
+
+        // For null, FluentValidation splits the name itself: "DisplayName" becomes "Display Name".
+        ValidatorOptions.Global.DisplayNameResolver = (_, member, _) =>
+            member is not null && texts[member.Name] is { ResourceNotFound: false } text ? text.Value : null;
+    }
+
     public static RouteHandlerBuilder WithValidation<TRequest>(this RouteHandlerBuilder builder) =>
         builder.AddEndpointFilter<ValidationFilter<TRequest>>().ProducesValidationProblem();
 }

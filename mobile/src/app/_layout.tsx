@@ -2,9 +2,11 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useColorScheme } from 'react-native';
 
 import { queryClient } from '@/api/query-client';
+import { loadLanguage } from '@/i18n';
 import { session, useSessionStatus } from '@/session';
 import { useColors } from '@/theme';
 
@@ -12,12 +14,14 @@ import { useColors } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const { t } = useTranslation();
   const status = useSessionStatus();
   const colors = useColors();
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
 
   useEffect(() => {
-    void session.restore();
+    // The language comes first, so the first screen is already in the right one.
+    void loadLanguage().finally(() => session.restore());
   }, []);
 
   useEffect(() => {
@@ -45,16 +49,16 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal' }}>
           <Stack.Protected guard={status === 'signedIn'} redirectTo="welcome">
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="edit-name" options={{ title: 'Edit name' }} />
-            <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
+            <Stack.Screen name="edit-name" options={{ title: t('editName') }} />
+            <Stack.Screen name="delete-account" options={{ title: t('deleteAccount') }} />
           </Stack.Protected>
           <Stack.Protected guard={status === 'signedOut'} redirectTo="(tabs)">
             <Stack.Screen name="welcome" options={{ headerShown: false }} />
-            <Stack.Screen name="register" options={{ title: 'Create account' }} />
-            <Stack.Screen name="confirm-email" options={{ title: 'Confirm email' }} />
-            <Stack.Screen name="sign-in" options={{ title: 'Sign in' }} />
-            <Stack.Screen name="forgot-password" options={{ title: 'Forgot password' }} />
-            <Stack.Screen name="reset-password" options={{ title: 'New password' }} />
+            <Stack.Screen name="register" options={{ title: t('createAccount') }} />
+            <Stack.Screen name="confirm-email" options={{ title: t('confirmEmail') }} />
+            <Stack.Screen name="sign-in" options={{ title: t('signIn') }} />
+            <Stack.Screen name="forgot-password" options={{ title: t('forgotPassword') }} />
+            <Stack.Screen name="reset-password" options={{ title: t('newPassword') }} />
           </Stack.Protected>
         </Stack>
         <StatusBar style="auto" />

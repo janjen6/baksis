@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { confirmEmail, resendConfirmation } from '@/api/accounts';
 import { AppText } from '@/components/app-text';
@@ -10,6 +11,7 @@ import { TextField } from '@/components/text-field';
 import { useSubmit } from '@/components/use-submit';
 
 export default function ConfirmEmailScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { email = '' } = useLocalSearchParams<{ email: string }>();
   const [code, setCode] = useState('');
@@ -28,13 +30,11 @@ export default function ConfirmEmailScreen() {
 
   return (
     <Screen>
-      <AppText>
-        We sent a code to <AppText style={{ fontWeight: 600 }}>{email}</AppText>. It works for 30 minutes.
-      </AppText>
+      <AppText>{t('codeSent', { email })}</AppText>
       <Message text={confirm.message ?? resend.message} tone="error" />
-      <Message text={isCodeSent ? 'A new code is on its way. You can ask for one once a minute.' : undefined} />
+      <Message text={isCodeSent ? t('newCodeSent') : undefined} />
       <TextField
-        label="Code"
+        label={t('code')}
         placeholder="ABCD-EFGH"
         value={code}
         onChangeText={setCode}
@@ -44,9 +44,9 @@ export default function ConfirmEmailScreen() {
         autoCorrect={false}
         onSubmitEditing={confirm.submit}
       />
-      <Button title="Confirm email" onPress={confirm.submit} busy={confirm.busy} disabled={resend.busy} />
+      <Button title={t('confirmEmail')} onPress={confirm.submit} busy={confirm.busy} disabled={resend.busy} />
       <Button
-        title="Send a new code"
+        title={t('sendNewCode')}
         variant="secondary"
         onPress={resend.submit}
         busy={resend.busy}

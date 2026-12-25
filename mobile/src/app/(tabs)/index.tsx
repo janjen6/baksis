@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -7,24 +8,25 @@ import { useProfile } from '@/session/use-profile';
 import { spacing } from '@/theme';
 
 export default function HomeScreen() {
+  const { t } = useTranslation();
   const profile = useProfile();
   return (
     <Screen edges={['left', 'right']}>
       <AppText variant="title" role="heading">
-        {profile.data ? `Hi, ${profile.data.displayName}` : 'Hi'}
+        {profile.data ? t('greetingWithName', { name: profile.data.displayName }) : t('greeting')}
       </AppText>
 
-      <Button title="Scan QR" disabled onPress={() => {}} />
-      <Button title="My QR" variant="secondary" disabled onPress={() => {}} />
+      <Button title={t('scanQr')} disabled onPress={() => {}} />
+      <Button title={t('myQr')} variant="secondary" disabled onPress={() => {}} />
       <AppText variant="caption" color="textMuted">
-        QR codes come with the next versions of the app.
+        {t('qrLater')}
       </AppText>
 
       <View style={styles.section}>
         <AppText variant="heading" role="heading">
-          Recent tips
+          {t('recentTips')}
         </AppText>
-        <AppText color="textMuted">No tips yet. The ones you give and receive will show here.</AppText>
+        <AppText color="textMuted">{t('noTips')}</AppText>
       </View>
     </Screen>
   );

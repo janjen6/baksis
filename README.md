@@ -2,7 +2,7 @@
 
 A mobile app for giving and receiving tips by QR code, without cash. A guest scans a code, picks an amount and pays. The first market is Austria, in EUR.
 
-**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in, reset your password, change your name and delete your account. Payments come later.
+**Status:** v0.3, first screens of the mobile app. You can register, confirm your email, sign in, reset your password, change your name and delete your account, in English or German. Payments come later.
 
 ## Stack
 
@@ -73,6 +73,7 @@ The app finds the API on the computer that serves it. To use another address, se
 | `app` | Screens. The file name is the address, so `sign-in.tsx` is `/sign-in` |
 | `api` | Calls to the API and its errors |
 | `session` | Tokens: secure storage, automatic refresh, sign-out |
+| `i18n` | Texts in English and German, and the choice of language |
 | `components` | Shared buttons, fields and texts |
 
 ## Accounts API
@@ -91,6 +92,8 @@ The app finds the API on the computer that serves it. To use another address, se
 | PATCH | `/api/v1/users/me` | signed-in user | Changes your display name |
 | POST | `/api/v1/users/me/delete` | signed-in user | Deletes your account for good. Needs the password |
 | GET | `/api/v1/admin/users` | admin | Lists accounts, with `page` and `pageSize` |
+
+Error messages and emails are in German when the request has the header `Accept-Language: de`, and in English otherwise. The translations are in `backend/src/Baksis.Application/Texts.de.resx`.
 
 If a refresh token is used twice, its whole session ends, because a stolen copy may be in use.
 
